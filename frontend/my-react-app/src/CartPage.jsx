@@ -25,12 +25,14 @@ const money = (amount) =>
  *   onBack       return to the home page
  *   onSignIn     go to the login page (shown when signed out)
  *   onCartChange called with the item count so the cart count in the menu stays in sync
+ *   onCheckout   go to the checkout page (PB18-PB20)
  */
 export default function CartPage({
   user,
   onBack,
   onSignIn,
   onCartChange,
+  onCheckout,
 }) {
   // Cart data exactly as returned by the server.
   const [cart, setCart] = useState({ items: [], itemCount: 0, subtotal: 0 })
@@ -123,7 +125,7 @@ export default function CartPage({
         </>
       ) : (
         <>
-          <table border="1" cellPadding="6">
+          <table className="cart-table">
             <thead>
               <tr>
                 <th>Vehicle</th>
@@ -211,12 +213,14 @@ export default function CartPage({
           <p>
             Subtotal: <strong>{money(cart.subtotal)}</strong> (taxes calculated later)
           </p>
-          <button type="button" disabled>
+          <button
+            type="button"
+            className="btn btn--primary"
+            disabled={busyItemId !== null}
+            onClick={onCheckout}
+          >
             Proceed to checkout
           </button>
-          <p>
-            <small>Checkout is not available yet.</small>
-          </p>
         </>
       )}
     </main>
