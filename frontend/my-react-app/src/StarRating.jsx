@@ -1,6 +1,5 @@
 import { useId, useState } from 'react'
 
-// Five stars; `value` can be fractional (4.5 fills four and a half). Read-only.
 export function StarDisplay({ value = 0, count, size = 'md' }) {
   const pct = Math.max(0, Math.min(5, Number(value))) / 5 * 100
   const unrated = count === 0 || (count == null && !value)
