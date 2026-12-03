@@ -9,7 +9,7 @@ const money = new Intl.NumberFormat('en-CA', {
 
 const number = new Intl.NumberFormat('en-CA');
 
-export default function VehicleDetailsPage({ vehicleId, onBack, onLogin, onAddToCart }) {
+export default function VehicleDetailsPage({ vehicleId, onBack, onLogin, onLogout, onAddToCart }) {
   const [result, setResult] = useState({
     loading: true,
     vehicle: null,
@@ -59,25 +59,6 @@ export default function VehicleDetailsPage({ vehicleId, onBack, onLogin, onAddTo
     };
   }, [vehicleId]);
 
-  const handleLogout = async () => {
-    const token = localStorage.getItem('token');
-    if (!token) {
-      alert('Not logged in.');
-      return;
-    }
-    try {
-      await fetch(`${API_BASE}/auth/logout`, {
-        method: 'POST',
-        headers: { 'Authorization': `Bearer ${token}` }
-      });
-    } catch {
-      // ignore network errors, still forget the token locally
-    }
-    localStorage.removeItem('token');
-    alert('Logged out.');
-    onBack();
-  };
-
   const { loading, vehicle, error } = result;
 
   return (
@@ -89,7 +70,7 @@ export default function VehicleDetailsPage({ vehicleId, onBack, onLogin, onAddTo
         <button type="button" onClick={onLogin}>
           Login
         </button>{' '}
-        <button type="button" onClick={handleLogout}>
+        <button type="button" onClick={onLogout}>
           Logout
         </button>
       </p>

@@ -4,6 +4,7 @@ import ca.yorku.greendriveev.catalog.exception.InvalidCatalogQueryException;
 import ca.yorku.greendriveev.catalog.exception.VehicleNotFoundException;
 import ca.yorku.greendriveev.identity.exception.EmailAlreadyExistsException;
 import ca.yorku.greendriveev.identity.exception.InvalidCredentialsException;
+import ca.yorku.greendriveev.chat.service.ChatUnavailableException;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -24,7 +25,8 @@ import java.util.stream.Collectors;
  */
 @RestControllerAdvice(basePackages = {
         "ca.yorku.greendriveev.identity",
-        "ca.yorku.greendriveev.catalog"})
+        "ca.yorku.greendriveev.catalog",
+        "ca.yorku.greendriveev.chat"})
 public class ApiExceptionHandler {
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
@@ -64,9 +66,14 @@ public class ApiExceptionHandler {
     public ResponseEntity<Map<String, Object>> invalidCatalogQuery(
             InvalidCatalogQueryException ex,
             HttpServletRequest req) {
-
         return body(HttpStatus.BAD_REQUEST, ex.getMessage(), req);
     }
+
+    @ExceptionHandler(ChatUnavailableException.class)
+    public ResponseEntity<Map<String, Object>> chatUnavailable(
+            ChatUnavailableException ex, HttpServletRequest req) {
+        return body(HttpStatus.SERVICE_UNAVAILABLE, ex.getMessage(), req);
+    }       
 
     private ResponseEntity<Map<String, Object>> body(
             HttpStatus status, String message, HttpServletRequest req) {

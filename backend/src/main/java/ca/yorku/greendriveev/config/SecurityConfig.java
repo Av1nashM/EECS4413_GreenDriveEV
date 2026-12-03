@@ -33,7 +33,7 @@ public class SecurityConfig {
             .authorizeHttpRequests(auth -> auth
                 // Specific rules first. Everything else, including all old /api/**, stays public.
                 .requestMatchers("/api/v1/auth/logout", "/api/v1/auth/me").authenticated()
-                .anyRequest().permitAll()
+                .requestMatchers("/api/v1/chat").authenticated().anyRequest().permitAll()
             )
             .exceptionHandling(e -> e.authenticationEntryPoint(entryPoint))
             .addFilterBefore(new JwtAuthFilter(jwtService, revokedTokens),

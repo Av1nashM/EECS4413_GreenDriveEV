@@ -2,11 +2,12 @@
 import { useState, useEffect, useMemo } from 'react'
 import LoginPage from './LoginPage.jsx';
 import CartPage from './CartPage.jsx';
-import { addToCart, getCart } from './cartAPI.js';
+import { addToCart, getCart, logout } from './cartAPI.js';
 import CatalogPage from './CatalogPage.jsx'
 import { API_BASE } from './apiConfig.js'
 import VehicleDetailsPage from './VehicleDetailsPage.jsx';
 import RegisterPage from './RegisterPage.jsx';
+import ChatPage from './ChatPage.jsx';
 
 // localStorage key where the logged-in user is remembered between page reloads.
 const USER_KEY = 'greendrive.user'
@@ -93,7 +94,14 @@ function App() {
     setCurrentPage('home')
   }
 
-  const handleLogout = () => {
+  const handleLogout = async () => {
+    try {
+      await logout(user?.token)
+    } catch {
+      window.alert('Could not reach the sign-out service. Please try again.')
+      return
+    }
+
     try {
       localStorage.removeItem(USER_KEY);
     } catch {
@@ -212,15 +220,26 @@ function App() {
     )
   }
 
-    if (currentPage === 'vehicleDetails') {
+  if (currentPage === 'vehicleDetails') {
     return (
       <VehicleDetailsPage
         vehicleId={selectedVehicleId}
         onBack={() => setCurrentPage('home')}
         onLogin={() => setCurrentPage('login')}
+        onLogout={handleLogout}
         onAddToCart={handleAddToCart}
       />
     );
+  }
+
+  if (currentPage === 'chat') {
+    return (
+      <ChatPage
+        token={user?.token}
+        onBack={() => setCurrentPage('home')}
+        onSignIn={() => setCurrentPage('login')}
+      />
+    )
   }
 
   return (
@@ -235,6 +254,9 @@ function App() {
           </button>{' '}
           <button type="button" onClick={() => setCurrentPage('cart')}>
             Cart ({userId ? cartCount : 0})
+          </button>{' '}
+          <button type="button" onClick={() => setCurrentPage('chat')}>
+            Ask Delphi
           </button>{' '}
           {userId ? (
             <button type="button" onClick={handleLogout}>
