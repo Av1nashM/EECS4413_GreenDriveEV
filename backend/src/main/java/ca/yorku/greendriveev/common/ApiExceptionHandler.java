@@ -26,7 +26,8 @@ import java.util.stream.Collectors;
 @RestControllerAdvice(basePackages = {
         "ca.yorku.greendriveev.identity",
         "ca.yorku.greendriveev.catalog",
-        "ca.yorku.greendriveev.chat"})
+        "ca.yorku.greendriveev.chat",
+        "ca.yorku.greendriveev.recommendation"})
 public class ApiExceptionHandler {
 
     @ExceptionHandler(MethodArgumentNotValidException.class)

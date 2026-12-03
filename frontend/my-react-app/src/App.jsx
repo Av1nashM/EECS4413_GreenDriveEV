@@ -8,6 +8,7 @@ import { API_BASE } from './apiConfig.js'
 import VehicleDetailsPage from './VehicleDetailsPage.jsx';
 import RegisterPage from './RegisterPage.jsx';
 import ChatPage from './ChatPage.jsx';
+import RecommendationsPage from './RecommendationsPage.jsx'
 
 // localStorage key where the logged-in user is remembered between page reloads.
 const USER_KEY = 'greendrive.user'
@@ -232,6 +233,20 @@ function App() {
     );
   }
 
+  if (currentPage === 'recommendations') {
+    return (
+      <RecommendationsPage
+        token={user?.token}
+        onBack={() => setCurrentPage('home')}
+        onSignIn={() => setCurrentPage('login')}
+        onViewVehicle={(vehicleId) => {
+          setSelectedVehicleId(vehicleId)
+          setCurrentPage('vehicleDetails')
+        }}
+      />
+    )
+  }
+
   if (currentPage === 'chat') {
     return (
       <ChatPage
@@ -257,6 +272,9 @@ function App() {
           </button>{' '}
           <button type="button" onClick={() => setCurrentPage('chat')}>
             Ask Delphi
+          </button>{' '}
+          <button type="button" onClick={() => setCurrentPage('recommendations')}>
+            Find my EV
           </button>{' '}
           {userId ? (
             <button type="button" onClick={handleLogout}>
