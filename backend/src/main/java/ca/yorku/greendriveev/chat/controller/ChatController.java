@@ -1,6 +1,7 @@
 package ca.yorku.greendriveev.chat.controller;
 
 import ca.yorku.greendriveev.chat.service.ChatService;
+import ca.yorku.greendriveev.chat.service.ChatService.Turn;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -21,7 +22,7 @@ public class ChatController {
 
     public record ChatRequest(
             @NotBlank @Size(max = 1000) String message,
-            @Size(max = 8) List<@NotNull @Valid ChatService.Turn> history
+            @Size(max = 8) List<@NotNull @Valid Turn> history
     ) {}
 
     @PostMapping
