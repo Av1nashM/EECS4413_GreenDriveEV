@@ -7,3 +7,5 @@
 .stat strong { display: block; font-size: 1.6rem; color: var(--green-700); }
 
 .admin-tabs button[aria-current='page'] { background: var(--green-600); color: #fff; }
+
+.count-table td:not(:first-child), .count-table th:not(:first-child) { text-align: right; }

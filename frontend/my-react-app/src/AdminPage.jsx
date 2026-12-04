@@ -1,9 +1,11 @@
 import { useState } from 'react'
 import AdminSalesReport from './AdminSalesReport.jsx'
+import AdminUsageReport from './AdminUsageReport.jsx'
 import './styles/admin.css'
 
 const TABS = [
   { id: 'sales', label: 'Monthly sales', View: AdminSalesReport },
+  { id: 'usage', label: 'Website usage', View: AdminUsageReport },
 ]
 
 // Admin area (PB26-PB28). The backend enforces the ADMIN role; hiding the link is only for tidiness.
