@@ -448,6 +448,22 @@ function App() {
             <ul className="vehicle-grid">
               {featuredVehicles.map((vehicle) => (
                 <li key={vehicle.id}>
+                  <img
+                      src={vehicle.imageUrl}
+                      alt={`${vehicle.year} ${vehicle.make} ${vehicle.model}`}
+                      className="vehicle-card-image"
+                      onError={(e) => {
+                          e.currentTarget.style.display = 'none';
+                      }}
+                    style={{
+                        width: '100%',
+                        height: '200px',
+                        objectFit: 'cover',
+                        borderRadius: '8px',
+                        display: 'block',
+                        marginBottom: '12px'
+                    }}
+                  />
                   <h3>
                     {vehicle.year} {vehicle.make} {vehicle.model}
                   </h3>
