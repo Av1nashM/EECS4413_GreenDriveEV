@@ -9,3 +9,7 @@
 .admin-tabs button[aria-current='page'] { background: var(--green-600); color: #fff; }
 
 .count-table td:not(:first-child), .count-table th:not(:first-child) { text-align: right; }
+
+.funnel { list-style: none; padding: 0; margin: 12px 0; display: grid; gap: 12px; }
+.bar { height: 14px; margin-top: 4px; border-radius: 999px; background: var(--green-100); overflow: hidden; }
+.bar > div { height: 100%; background: var(--green-600); transition: width 0.4s; }

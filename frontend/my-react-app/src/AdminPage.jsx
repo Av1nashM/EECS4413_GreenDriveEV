@@ -1,9 +1,11 @@
 import { useState } from 'react'
+import AdminDashboard from './AdminDashboard.jsx'
 import AdminSalesReport from './AdminSalesReport.jsx'
 import AdminUsageReport from './AdminUsageReport.jsx'
 import './styles/admin.css'
 
 const TABS = [
+  { id: 'dashboard', label: 'Live dashboard', View: AdminDashboard },
   { id: 'sales', label: 'Monthly sales', View: AdminSalesReport },
   { id: 'usage', label: 'Website usage', View: AdminUsageReport },
 ]
