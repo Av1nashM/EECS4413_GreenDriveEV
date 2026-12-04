@@ -6,6 +6,8 @@ import ca.yorku.greendriveev.identity.exception.EmailAlreadyExistsException;
 import ca.yorku.greendriveev.identity.exception.InvalidCredentialsException;
 import ca.yorku.greendriveev.chat.service.ChatUnavailableException;
 import ca.yorku.greendriveev.testdrive.exception.TestDriveSlotTakenException;
+import ca.yorku.greendriveev.appraisal.exception.EstimateUnavailableException;
+import ca.yorku.greendriveev.appraisal.exception.AppraisalNotFoundException;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -29,7 +31,8 @@ import java.util.stream.Collectors;
         "ca.yorku.greendriveev.catalog",
         "ca.yorku.greendriveev.chat",
         "ca.yorku.greendriveev.recommendation",
-        "ca.yorku.greendriveev.testdrive"})
+        "ca.yorku.greendriveev.testdrive",
+        "ca.yorku.greendriveev.appraisal"})
 public class ApiExceptionHandler {
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
@@ -65,6 +68,12 @@ public class ApiExceptionHandler {
         return body(HttpStatus.NOT_FOUND, ex.getMessage(), req);
     }
 
+    @ExceptionHandler(AppraisalNotFoundException.class)
+    public ResponseEntity<Map<String, Object>> appraisalNotFound(
+            AppraisalNotFoundException ex, HttpServletRequest req) {
+        return body(HttpStatus.NOT_FOUND, ex.getMessage(), req);
+    }
+
     @ExceptionHandler(InvalidCatalogQueryException.class)
     public ResponseEntity<Map<String, Object>> invalidCatalogQuery(
             InvalidCatalogQueryException ex,
@@ -84,6 +93,12 @@ public class ApiExceptionHandler {
         return body(HttpStatus.CONFLICT, ex.getMessage(), req);
     }
     
+    @ExceptionHandler(EstimateUnavailableException.class)
+    public ResponseEntity<Map<String, Object>> estimateUnavailable(
+            EstimateUnavailableException ex, HttpServletRequest req) {
+        return body(HttpStatus.UNPROCESSABLE_CONTENT, ex.getMessage(), req);
+    }
+
     private ResponseEntity<Map<String, Object>> body(
             HttpStatus status, String message, HttpServletRequest req) {
         Map<String, Object> m = new LinkedHashMap<>();

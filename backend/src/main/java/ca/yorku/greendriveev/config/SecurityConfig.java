@@ -35,6 +35,7 @@ public class SecurityConfig {
                 .requestMatchers("/api/v1/auth/logout", "/api/v1/auth/me").authenticated()
                 .requestMatchers("/api/v1/chat", "/api/v1/recommendations").authenticated()
                 .requestMatchers("/api/v1/test-drives").authenticated()
+                .requestMatchers("/api/v1/appraisals", "/api/v1/appraisals/**").authenticated()
                 .anyRequest().permitAll()
             )
             .exceptionHandling(e -> e.authenticationEntryPoint(entryPoint))

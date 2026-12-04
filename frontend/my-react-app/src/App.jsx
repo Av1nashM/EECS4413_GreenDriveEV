@@ -9,6 +9,7 @@ import VehicleDetailsPage from './VehicleDetailsPage.jsx';
 import RegisterPage from './RegisterPage.jsx';
 import ChatPage from './ChatPage.jsx';
 import RecommendationsPage from './RecommendationsPage.jsx'
+import AppraisalPage from './AppraisalPage.jsx'
 
 // localStorage key where the logged-in user is remembered between page reloads.
 const USER_KEY = 'greendrive.user'
@@ -236,6 +237,16 @@ function App() {
     );
   }
 
+  if (currentPage === 'appraisal') {
+    return (
+      <AppraisalPage
+        token={user?.token}
+        onBack={() => setCurrentPage('home')}
+        onSignIn={() => setCurrentPage('login')}
+      />
+    )
+  }
+
   if (currentPage === 'recommendations') {
     return (
       <RecommendationsPage
@@ -278,6 +289,9 @@ function App() {
           </button>{' '}
           <button type="button" onClick={() => setCurrentPage('recommendations')}>
             Find my EV
+          </button>{' '}
+          <button type="button" onClick={() => setCurrentPage('appraisal')}>
+            Get my car appraised
           </button>{' '}
           {userId ? (
             <button type="button" onClick={handleLogout}>
