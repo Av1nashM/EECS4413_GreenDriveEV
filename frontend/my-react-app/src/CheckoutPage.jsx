@@ -141,6 +141,8 @@ export default function CheckoutPage({
   const [account, setAccount] = useState(EMPTY_ACCOUNT)
   const [guestEmail, setGuestEmail] = useState('')
   const [signin, setSignin] = useState({ email: '', password: '' })
+  const [showSigninPassword, setShowSigninPassword] = useState(false)
+  const [showAccountPassword, setShowAccountPassword] = useState(false)
   const [authError, setAuthError] = useState('')
   const [errors, setErrors] = useState({})
   const [formError, setFormError] = useState('')
@@ -462,10 +464,16 @@ export default function CheckoutPage({
                           onChange={(e) => setSignin((s) => ({ ...s, email: e.target.value }))} />
                       </Field>
                       <Field id="signin-password" label="Password">
-                        <input id="signin-password" type="password" autoComplete="current-password" value={signin.password}
+                        <input id="signin-password" type={showSigninPassword ? 'text' : 'password'} autoComplete="current-password"
+                          autoCapitalize="none" spellCheck={false} value={signin.password}
                           onChange={(e) => setSignin((s) => ({ ...s, password: e.target.value }))} />
                       </Field>
                     </div>
+                    <label className="check">
+                      <input type="checkbox" checked={showSigninPassword}
+                        onChange={(e) => setShowSigninPassword(e.target.checked)} />
+                      Show password
+                    </label>
                     <button type="submit" className="btn btn--primary" disabled={submitting}>
                       {submitting ? 'Signing in...' : 'Sign in and continue'}
                     </button>
@@ -502,10 +510,16 @@ export default function CheckoutPage({
                       </Field>
                       <Field id="accountPassword" label="Password" error={errors.accountPassword}
                         hint="At least 8 characters.">
-                        <input id="accountPassword" type="password" value={account.accountPassword} onChange={setAcct('accountPassword')}
+                        <input id="accountPassword" type={showAccountPassword ? 'text' : 'password'} value={account.accountPassword}
+                          onChange={setAcct('accountPassword')} autoCapitalize="none" spellCheck={false}
                           autoComplete="new-password" maxLength={72} aria-invalid={errors.accountPassword ? 'true' : undefined} />
                       </Field>
                     </div>
+                    <label className="check">
+                      <input type="checkbox" checked={showAccountPassword}
+                        onChange={(e) => setShowAccountPassword(e.target.checked)} />
+                      Show password
+                    </label>
                   </fieldset>
                 )}
 
