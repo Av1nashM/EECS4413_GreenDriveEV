@@ -51,7 +51,7 @@ export default function ChatPage({ token, onBack, onSignIn }) {
   return (
     <main>
       <button type="button" onClick={onBack}>Back to home</button>
-      <h1>Ask GreenDrive</h1>
+      <h1>Ask Delphi</h1>
 
       {!token || expired ? (
         <p>

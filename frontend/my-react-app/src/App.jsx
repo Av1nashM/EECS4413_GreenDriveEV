@@ -29,7 +29,6 @@ function loadStoredUser() {
   }
 }
 
-
 // Shuffles an array randomly for the home page
 const shuffleArray = (array) => {
   return [...array].sort(() => Math.random() - 0.5);
@@ -42,6 +41,7 @@ function App() {
   const [term, setTerm] = useState(60)
   const [currentPage, setCurrentPage] = useState('home');
   const [selectedVehicleId, setSelectedVehicleId] = useState(null); 
+  const [detailsBackPage, setDetailsBackPage] = useState('home')
   const [homeCategory, setHomeCategory] = useState('All');
   // PB-11: price carried over from a vehicle page; null when opened from the home page.
   const [loanPrice, setLoanPrice] = useState(null)
@@ -90,6 +90,12 @@ function App() {
   }, [])
 
   const userId = user?.userId
+
+  function openVehicleDetails(vehicleId) {
+    setDetailsBackPage(currentPage === 'catalog' ? 'catalog' : 'home')
+    setSelectedVehicleId(vehicleId)
+    setCurrentPage('vehicleDetails')
+  }
 
   // Keep the navbar badge in sync with the saved cart.
   useEffect(() => {
@@ -255,44 +261,47 @@ function App() {
         onAuthenticated={handleAuthenticated}
         onOrderPlaced={setCartCount}
         onContinue={() => setCurrentPage('home')}
-        onReview={(vehicleId) => {
-          setSelectedVehicleId(vehicleId)
-          setCurrentPage('vehicleDetails')
-        }}
+        onReview={openVehicleDetails}
       />
     );
   }
 
-  if (currentPage === 'catalog') {
+  if (currentPage === 'catalog' || currentPage === 'vehicleDetails') {
+    const showingCatalog = currentPage === 'catalog'
+
     return (
-      <CatalogPage
-        onBack={() => setCurrentPage('home')}
-        onViewCart={() => setCurrentPage('cart')}
-        onAddToCart={handleAddToCart}
-        addingVehicleId={addingVehicleId}
-        cartNotice={cartNotice}
-        token={user?.token}
-        onSignIn={() => setCurrentPage('login')}
-      />
+      <>
+        {(showingCatalog || detailsBackPage === 'catalog') && (
+          <div hidden={!showingCatalog}>
+            <CatalogPage
+              onBack={() => setCurrentPage('home')}
+              onViewCart={() => setCurrentPage('cart')}
+              onViewVehicle={openVehicleDetails}
+              onAddToCart={handleAddToCart}
+              addingVehicleId={addingVehicleId}
+              cartNotice={cartNotice}
+            />
+          </div>
+        )}
+
+        {!showingCatalog && (
+          <VehicleDetailsPage
+            key={selectedVehicleId}
+            vehicleId={selectedVehicleId}
+            user={user}
+            backLabel={detailsBackPage === 'catalog' ? 'Back to Shop EVs' : 'Back to home'}
+            onBack={() => setCurrentPage(detailsBackPage)}
+            onLogin={() => setCurrentPage('login')}
+            onLogout={handleLogout}
+            onAddToCart={handleAddToCart}
+            onEstimateLoan={(vehiclePrice) => {
+              setLoanPrice(vehiclePrice)
+              setCurrentPage('loan')
+            }}
+          />
+        )}
+      </>
     )
-  }
-
-  if (currentPage === 'vehicleDetails') {
-    return (
-      <VehicleDetailsPage
-        vehicleId={selectedVehicleId}
-        user={user}
-        onBack={() => setCurrentPage('home')}
-        onLogin={() => setCurrentPage('login')}
-        onLogout={handleLogout}
-        onAddToCart={handleAddToCart}
-        token={user?.token}
-        onEstimateLoan={(vehiclePrice) => {
-          setLoanPrice(vehiclePrice)
-          setCurrentPage('loan')
-        }}
-      />
-    );
   }
 
   if (currentPage === 'loan') {
@@ -331,10 +340,7 @@ function App() {
         token={user?.token}
         onBack={() => setCurrentPage('home')}
         onSignIn={() => setCurrentPage('login')}
-        onViewVehicle={(vehicleId) => {
-          setSelectedVehicleId(vehicleId)
-          setCurrentPage('vehicleDetails')
-        }}
+        onViewVehicle={openVehicleDetails}
       />
     )
   }
@@ -462,10 +468,7 @@ function App() {
 
                   <button
                     type="button"
-                    onClick={() => {
-                      setSelectedVehicleId(vehicle.id)
-                      setCurrentPage('vehicleDetails')
-                    }}
+                    onClick={() => openVehicleDetails(vehicle.id)}
                   >
                     View details
                   </button>{' '}

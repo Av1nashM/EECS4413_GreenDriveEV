@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react'
-import { getVehicles, getVehicleDetails } from './catalogAPI.js'
-import TestDriveBookingForm from './TestDriveBookingForm.jsx'
+import { getVehicles } from './catalogAPI.js'
 import { getRatingSummaries } from './reviewAPI.js'
 import { StarDisplay } from './StarRating.jsx'
 
@@ -19,81 +18,8 @@ const accidentLabels = {
 
 const MAX_COMPARE = 3
 
-function VehicleDetails({ vehicleId, onClose, token, onSignIn }) {
-  const [result, setResult] = useState({
-    loading: true,
-    vehicle: null,
-    error: '',
-  })
-
-  useEffect(() => {
-    const controller = new AbortController()
-    let active = true
-
-    getVehicleDetails(vehicleId, controller.signal)
-      .then((vehicle) => {
-        if (active) {
-          setResult({ loading: false, vehicle, error: '' })
-        }
-      })
-      .catch((error) => {
-        if (active && error.name !== 'AbortError') {
-          setResult({
-            loading: false,
-            vehicle: null,
-            error: error.message,
-          })
-        }
-      })
-
-    return () => {
-      active = false
-      controller.abort()
-    }
-  }, [vehicleId])
-
-  const vehicle = result.vehicle
-
-  return (
-    <section aria-labelledby="vehicle-details-heading">
-      <h2 id="vehicle-details-heading">Vehicle details</h2>
-
-      <button type="button" onClick={onClose}>
-        Close details
-      </button>
-
-      {result.loading && <p role="status">Loading details...</p>}
-      {result.error && <p role="alert">{result.error}</p>}
-
-      {vehicle && (
-        <>
-          <h3>
-            {vehicle.year} {vehicle.make} {vehicle.model}
-          </h3>
-
-          <dl>
-            <dt>Body style</dt>
-            <dd>{vehicle.bodyStyle || 'Not available'}</dd>
-
-            <dt>Price</dt>
-            <dd>{money.format(vehicle.price)}</dd>
-
-            <dt>Mileage</dt>
-            <dd>{number.format(vehicle.mileage)} km</dd>
-          </dl>
-
-          <h4>Vehicle history report</h4>
-          <p>{vehicle.historyReport || 'No history report on file.'}</p>
-          <TestDriveBookingForm vehicleId={vehicle.id} token={token} onSignIn={onSignIn} />
-        </>
-      )}
-    </section>
-  )
-}
-
 export default function CatalogPage({
-  token,
-  onSignIn,
+  onViewVehicle,
   onBack,
   onViewCart,
   onAddToCart,
@@ -102,7 +28,6 @@ export default function CatalogPage({
 }) {
   const [query, setQuery] = useState({})
   const [comparison, setComparison] = useState([])
-  const [selectedId, setSelectedId] = useState(null)
   // PB25: vehicleId -> { average, count }
   const [ratings, setRatings] = useState({})
   const [result, setResult] = useState({
@@ -160,7 +85,6 @@ export default function CatalogPage({
   }, [])
 
   function applyQuery(nextQuery) {
-    setSelectedId(null)
     setResult({ loading: true, vehicles: [], error: '' })
     setQuery(nextQuery)
   }
@@ -311,10 +235,7 @@ export default function CatalogPage({
                         <small>{ratings[vehicle.id] ? `${ratings[vehicle.id].average.toFixed(1)} (${ratings[vehicle.id].count})` : 'No ratings'}</small>
                       </td>
                       <td>
-                        <button
-                          type="button"
-                          onClick={() => setSelectedId(vehicle.id)}
-                        >
+                        <button type="button" onClick={() => onViewVehicle(vehicle.id)}>
                           View details
                         </button>
                         {' '}
@@ -429,16 +350,6 @@ export default function CatalogPage({
             </table>
           )}
         </section>
-      )}
-
-      {selectedId !== null && (
-        <VehicleDetails
-          key={selectedId}
-          vehicleId={selectedId}
-          onClose={() => setSelectedId(null)}
-          token={token}
-          onSignIn={onSignIn}
-        />
       )}
     </main>
   )
