@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { API_BASE } from './apiConfig.js';
 import VehicleCustomizer from './VehicleCustomizer.jsx';
 import VehicleReviews from './VehicleReviews.jsx';
+import TestDriveBookingForm from './TestDriveBookingForm.jsx';
 
 const money = new Intl.NumberFormat('en-CA', {
   style: 'currency',
@@ -10,7 +11,8 @@ const money = new Intl.NumberFormat('en-CA', {
 
 const number = new Intl.NumberFormat('en-CA');
 
-export default function VehicleDetailsPage({ vehicleId, user, onBack, onLogin, onLogout, onAddToCart, onEstimateLoan }) {
+export default function VehicleDetailsPage({ vehicleId, user, backLabel, onBack, onLogin, onLogout, onAddToCart, onEstimateLoan }) {
+  const [showBooking, setShowBooking] = useState(false);
   const [result, setResult] = useState({
     loading: true,
     vehicle: null,
@@ -68,7 +70,7 @@ export default function VehicleDetailsPage({ vehicleId, user, onBack, onLogin, o
     <main>
       <p>
         <button type="button" onClick={onBack}>
-          Back to home
+          {backLabel}
         </button>{' '}
         {signedIn ? (
           <button type="button" onClick={onLogout}>
@@ -120,8 +122,20 @@ export default function VehicleDetailsPage({ vehicleId, user, onBack, onLogin, o
           <p>
             <button type="button" onClick={() => onEstimateLoan(vehicle.price)}>
               Estimate loan payments
+            </button>{' '}
+            <button
+              type="button"
+              aria-expanded={showBooking}
+              aria-controls="test-drive-panel"
+              onClick={() => setShowBooking(open => !open)}
+            >
+              {showBooking ? 'Hide test drive bookings' : 'Test drive bookings'}
             </button>
           </p>
+
+          <div id="test-drive-panel" hidden={!showBooking}>
+            <TestDriveBookingForm vehicleId={vehicle.id} token={user?.token} onSignIn={onLogin} />
+          </div>
 
           <h2>Vehicle history report</h2>
           <p>{vehicle.historyReport || vehicle.history || 'No history report on file.'}</p>

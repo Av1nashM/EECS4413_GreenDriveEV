@@ -209,6 +209,18 @@ input[aria-invalid='true'], select[aria-invalid='true'], textarea[aria-invalid='
 .notice--ok { color: var(--ok); background: var(--ok-bg); border-color: var(--ok); }
 
 /* ---------- Cards ---------- */
+.drive-bookings {
+  display: grid;
+  gap: 1rem;
+  margin-block: 1.5rem;
+  max-width: 44rem;
+}
+.drive-bookings > button { justify-self: start; }
+.card.drive-card { border-inline-start: 4px solid var(--green-600); }
+.drive-card fieldset { display: grid; gap: 1rem; padding: 0; border: 0; }
+.drive-card label { display: grid; gap: 0.35rem; }
+.drive-actions { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+
 .card {
   background: var(--surface);
   border: 1px solid var(--line);
@@ -263,36 +275,3 @@ tbody th[scope='row'] { color: var(--muted); font-weight: 600; width: 34%; }
 .vehicle-grid button { margin: 4px 6px 0 0; }
 
 main > section > p > label { margin-right: 6px; }
-
-.home-header-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-}
-
-.site-header .delphi-button {
-  background: #fff;
-  color: var(--green-900);
-  border: 2px solid var(--green-900);
-  border-radius: 999px;
-  padding: 0.75rem 1.5rem;
-  font-size: 1.05rem;
-  font-weight: 700;
-}
-
-.site-header .delphi-button:hover {
-  background: #e8f6ef;
-}
-
-.site-header .delphi-button:focus-visible {
-  outline: 3px solid #fff;
-  outline-offset: 3px;
-}
-
-@media (max-width: 640px) {
-  .home-header-row {
-    flex-direction: column;
-    align-items: flex-start;
-  }
-}

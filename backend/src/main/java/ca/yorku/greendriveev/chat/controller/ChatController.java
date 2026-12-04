@@ -1,10 +1,13 @@
 package ca.yorku.greendriveev.chat.controller;
 
 import ca.yorku.greendriveev.chat.service.ChatService;
+import ca.yorku.greendriveev.chat.service.ChatService.Turn;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import org.springframework.web.bind.annotation.*;
+import java.util.List;
 
 @RestController
 @RequestMapping("/api/v1/chat")
@@ -18,13 +21,13 @@ public class ChatController {
     }
 
     public record ChatRequest(
-            @NotBlank @Size(max = 1000) String message
+            @NotBlank @Size(max = 1000) String message,
+            @Size(max = 8) List<@NotNull @Valid Turn> history
     ) {}
 
-    public record ChatResponse(String response) {}
-
     @PostMapping
-    public ChatResponse ask(@Valid @RequestBody ChatRequest request) {
-        return new ChatResponse(chatService.answer(request.message().trim()));
+    public ChatService.Reply ask(@Valid @RequestBody ChatRequest request) {
+        return chatService.answer(request.message().trim(),
+                request.history() == null ? List.of() : request.history());
     }
 }

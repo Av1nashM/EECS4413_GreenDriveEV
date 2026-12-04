@@ -7,7 +7,7 @@ import CatalogPage from './CatalogPage.jsx'
 import { API_BASE } from './apiConfig.js'
 import VehicleDetailsPage from './VehicleDetailsPage.jsx';
 import RegisterPage from './RegisterPage.jsx';
-import ChatPage from './ChatPage.jsx';
+import ChatWidget from './ChatPage.jsx';
 import RecommendationsPage from './RecommendationsPage.jsx'
 import AppraisalPage from './AppraisalPage.jsx'
 import LoanCalculatorPage from './LoanCalculatorPage.jsx'
@@ -20,6 +20,13 @@ import { getRatingSummaries } from './reviewAPI.js';
 // localStorage key where the logged-in user is remembered between page reloads.
 const USER_KEY = 'greendrive.user'
 
+function vehicleIdFromUrl() {
+  const value = new URLSearchParams(window.location.search).get('vehicle')
+  if (!value || !/^[1-9]\d*$/.test(value)) return null
+  const id = Number(value)
+  return Number.isSafeInteger(id) ? id : null
+}
+
 // Reads the saved user; returns null if nothing is saved or storage is unavailable.
 function loadStoredUser() {
   try {
@@ -28,7 +35,6 @@ function loadStoredUser() {
     return null
   }
 }
-
 
 // Shuffles an array randomly for the home page
 const shuffleArray = (array) => {
@@ -40,8 +46,9 @@ function App() {
   const [downPayment, setDownPayment] = useState(5000)
   const [rate, setRate] = useState(6.99)
   const [term, setTerm] = useState(60)
-  const [currentPage, setCurrentPage] = useState('home');
-  const [selectedVehicleId, setSelectedVehicleId] = useState(null); 
+  const [selectedVehicleId, setSelectedVehicleId] = useState(vehicleIdFromUrl)
+  const [currentPage, setCurrentPage] = useState(selectedVehicleId === null ? 'home' : 'vehicleDetails')
+  const [detailsBackPage, setDetailsBackPage] = useState('home')
   const [homeCategory, setHomeCategory] = useState('All');
   // PB-11: price carried over from a vehicle page; null when opened from the home page.
   const [loanPrice, setLoanPrice] = useState(null)
@@ -91,6 +98,21 @@ function App() {
 
   const userId = user?.userId
 
+  useEffect(() => {
+    if (currentPage === 'vehicleDetails') return
+    const url = new URL(window.location.href)
+    if (url.searchParams.has('vehicle')) {
+      url.searchParams.delete('vehicle')
+      window.history.replaceState(window.history.state, '', url)
+    }
+  }, [currentPage])
+
+  function openVehicleDetails(vehicleId) {
+    setDetailsBackPage(currentPage === 'catalog' ? 'catalog' : 'home')
+    setSelectedVehicleId(vehicleId)
+    setCurrentPage('vehicleDetails')
+  }
+
   // Keep the navbar badge in sync with the saved cart.
   useEffect(() => {
     if (!userId) return
@@ -133,6 +155,7 @@ function App() {
     }
     try {
       localStorage.removeItem(USER_KEY);
+      sessionStorage.removeItem(`greendrive.delphi.${user?.userId}`)
     } catch {
       // ignore storage errors
     }
@@ -255,44 +278,47 @@ function App() {
         onAuthenticated={handleAuthenticated}
         onOrderPlaced={setCartCount}
         onContinue={() => setCurrentPage('home')}
-        onReview={(vehicleId) => {
-          setSelectedVehicleId(vehicleId)
-          setCurrentPage('vehicleDetails')
-        }}
+        onReview={openVehicleDetails}
       />
     );
   }
 
-  if (currentPage === 'catalog') {
+  if (currentPage === 'catalog' || currentPage === 'vehicleDetails') {
+    const showingCatalog = currentPage === 'catalog'
+
     return (
-      <CatalogPage
-        onBack={() => setCurrentPage('home')}
-        onViewCart={() => setCurrentPage('cart')}
-        onAddToCart={handleAddToCart}
-        addingVehicleId={addingVehicleId}
-        cartNotice={cartNotice}
-        token={user?.token}
-        onSignIn={() => setCurrentPage('login')}
-      />
+      <>
+        {(showingCatalog || detailsBackPage === 'catalog') && (
+          <div hidden={!showingCatalog}>
+            <CatalogPage
+              onBack={() => setCurrentPage('home')}
+              onViewCart={() => setCurrentPage('cart')}
+              onViewVehicle={openVehicleDetails}
+              onAddToCart={handleAddToCart}
+              addingVehicleId={addingVehicleId}
+              cartNotice={cartNotice}
+            />
+          </div>
+        )}
+
+        {!showingCatalog && (
+          <VehicleDetailsPage
+            key={selectedVehicleId}
+            vehicleId={selectedVehicleId}
+            user={user}
+            backLabel={detailsBackPage === 'catalog' ? 'Back to Shop EVs' : 'Back to home'}
+            onBack={() => setCurrentPage(detailsBackPage)}
+            onLogin={() => setCurrentPage('login')}
+            onLogout={handleLogout}
+            onAddToCart={handleAddToCart}
+            onEstimateLoan={(vehiclePrice) => {
+              setLoanPrice(vehiclePrice)
+              setCurrentPage('loan')
+            }}
+          />
+        )}
+      </>
     )
-  }
-
-  if (currentPage === 'vehicleDetails') {
-    return (
-      <VehicleDetailsPage
-        vehicleId={selectedVehicleId}
-        user={user}
-        onBack={() => setCurrentPage('home')}
-        onLogin={() => setCurrentPage('login')}
-        onLogout={handleLogout}
-        onAddToCart={handleAddToCart}
-        token={user?.token}
-        onEstimateLoan={(vehiclePrice) => {
-          setLoanPrice(vehiclePrice)
-          setCurrentPage('loan')
-        }}
-      />
-    );
   }
 
   if (currentPage === 'loan') {
@@ -331,20 +357,7 @@ function App() {
         token={user?.token}
         onBack={() => setCurrentPage('home')}
         onSignIn={() => setCurrentPage('login')}
-        onViewVehicle={(vehicleId) => {
-          setSelectedVehicleId(vehicleId)
-          setCurrentPage('vehicleDetails')
-        }}
-      />
-    )
-  }
-
-  if (currentPage === 'chat') {
-    return (
-      <ChatPage
-        token={user?.token}
-        onBack={() => setCurrentPage('home')}
-        onSignIn={() => setCurrentPage('login')}
+        onViewVehicle={openVehicleDetails}
       />
     )
   }
@@ -352,6 +365,8 @@ function App() {
   return (
     <>
       <header className="site-header">
+        <h1>GreenDriveEV</h1>
+        <p>Find your next electric drive.</p>
         <div className="home-header-row">
           <div>
             <h1>GreenDriveEV</h1>
@@ -481,10 +496,7 @@ function App() {
 
                   <button
                     type="button"
-                    onClick={() => {
-                      setSelectedVehicleId(vehicle.id)
-                      setCurrentPage('vehicleDetails')
-                    }}
+                    onClick={() => openVehicleDetails(vehicle.id)}
                   >
                     View details
                   </button>{' '}
@@ -577,6 +589,13 @@ function App() {
         <hr />
         <p>© 2026 GreenDriveEV. EECS4413-GroupC</p>
       </footer>
+      <ChatWidget
+        key={user?.token ?? 'guest'}
+        token={user?.token}
+        userId={userId}
+        onSignIn={() => setCurrentPage('login')}
+        onViewVehicle={openVehicleDetails}
+      />
     </>
   )
 }
