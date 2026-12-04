@@ -1,5 +1,6 @@
 package ca.yorku.greendriveev.common;
 
+import ca.yorku.greendriveev.admin.exception.InvalidReportRequestException;
 import ca.yorku.greendriveev.catalog.exception.InvalidCatalogQueryException;
 import ca.yorku.greendriveev.catalog.exception.VehicleNotFoundException;
 import ca.yorku.greendriveev.identity.exception.EmailAlreadyExistsException;
@@ -32,7 +33,10 @@ import java.util.stream.Collectors;
         "ca.yorku.greendriveev.chat",
         "ca.yorku.greendriveev.recommendation",
         "ca.yorku.greendriveev.testdrive",
-        "ca.yorku.greendriveev.appraisal"})
+        "ca.yorku.greendriveev.appraisal",
+        "ca.yorku.greendriveev.loan",
+        "ca.yorku.greendriveev.admin",
+        "ca.yorku.greendriveev.analytics"})
 public class ApiExceptionHandler {
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
@@ -97,6 +101,12 @@ public class ApiExceptionHandler {
     public ResponseEntity<Map<String, Object>> estimateUnavailable(
             EstimateUnavailableException ex, HttpServletRequest req) {
         return body(HttpStatus.UNPROCESSABLE_CONTENT, ex.getMessage(), req);
+    }
+
+    @ExceptionHandler(InvalidReportRequestException.class)
+    public ResponseEntity<Map<String, Object>> invalidReportRequest(
+            InvalidReportRequestException ex, HttpServletRequest req) {
+        return body(HttpStatus.BAD_REQUEST, ex.getMessage(), req);
     }
 
     private ResponseEntity<Map<String, Object>> body(

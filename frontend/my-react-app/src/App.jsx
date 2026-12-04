@@ -10,6 +10,8 @@ import RegisterPage from './RegisterPage.jsx';
 import ChatPage from './ChatPage.jsx';
 import RecommendationsPage from './RecommendationsPage.jsx'
 import AppraisalPage from './AppraisalPage.jsx'
+import LoanCalculatorPage from './LoanCalculatorPage.jsx'
+import AdminPage from './AdminPage.jsx'
 import CheckoutPage from './CheckoutPage.jsx';
 import { createGuest } from './checkoutAPI.js';
 import { StarDisplay } from './StarRating.jsx';
@@ -41,6 +43,8 @@ function App() {
   const [currentPage, setCurrentPage] = useState('home');
   const [selectedVehicleId, setSelectedVehicleId] = useState(null); 
   const [homeCategory, setHomeCategory] = useState('All');
+  // PB-11: price carried over from a vehicle page; null when opened from the home page.
+  const [loanPrice, setLoanPrice] = useState(null)
 
   // --- Cart / session state ---
   const [user, setUser] = useState(loadStoredUser)
@@ -283,8 +287,32 @@ function App() {
         onLogout={handleLogout}
         onAddToCart={handleAddToCart}
         token={user?.token}
+        onEstimateLoan={(vehiclePrice) => {
+          setLoanPrice(vehiclePrice)
+          setCurrentPage('loan')
+        }}
       />
     );
+  }
+
+  if (currentPage === 'loan') {
+    return (
+      <LoanCalculatorPage
+        initialPrice={loanPrice}
+        backLabel={loanPrice === null ? 'Back to home' : 'Back to vehicle'}
+        onBack={() => setCurrentPage(loanPrice === null ? 'home' : 'vehicleDetails')}
+      />
+    )
+  }
+
+  if (currentPage === 'admin') {
+    return (
+      <AdminPage
+        user={user}
+        onBack={() => setCurrentPage('home')}
+        onSignIn={() => setCurrentPage('login')}
+      />
+    )
   }
 
   if (currentPage === 'appraisal') {
@@ -343,6 +371,22 @@ function App() {
           <button type="button" onClick={() => setCurrentPage('appraisal')}>
             Get my car appraised
           </button>{' '}
+          <button
+            type="button"
+            onClick={() => {
+              setLoanPrice(null)
+              setCurrentPage('loan')
+            }}
+          >
+            Loan calculator
+          </button>{' '}
+          {user?.role === 'ADMIN' && (
+            <>
+              <button type="button" onClick={() => setCurrentPage('admin')}>
+                Admin
+              </button>{' '}
+            </>
+          )}
           {userId && !user?.guest ? (
             <button type="button" onClick={handleLogout}>
               Sign out
