@@ -7,7 +7,7 @@ import CatalogPage from './CatalogPage.jsx'
 import { API_BASE } from './apiConfig.js'
 import VehicleDetailsPage from './VehicleDetailsPage.jsx';
 import RegisterPage from './RegisterPage.jsx';
-import ChatPage from './ChatPage.jsx';
+import ChatWidget from './ChatPage.jsx';
 import RecommendationsPage from './RecommendationsPage.jsx'
 import AppraisalPage from './AppraisalPage.jsx'
 import LoanCalculatorPage from './LoanCalculatorPage.jsx'
@@ -19,6 +19,13 @@ import { getRatingSummaries } from './reviewAPI.js';
 
 // localStorage key where the logged-in user is remembered between page reloads.
 const USER_KEY = 'greendrive.user'
+
+function vehicleIdFromUrl() {
+  const value = new URLSearchParams(window.location.search).get('vehicle')
+  if (!value || !/^[1-9]\d*$/.test(value)) return null
+  const id = Number(value)
+  return Number.isSafeInteger(id) ? id : null
+}
 
 // Reads the saved user; returns null if nothing is saved or storage is unavailable.
 function loadStoredUser() {
@@ -39,8 +46,8 @@ function App() {
   const [downPayment, setDownPayment] = useState(5000)
   const [rate, setRate] = useState(6.99)
   const [term, setTerm] = useState(60)
-  const [currentPage, setCurrentPage] = useState('home');
-  const [selectedVehicleId, setSelectedVehicleId] = useState(null); 
+  const [selectedVehicleId, setSelectedVehicleId] = useState(vehicleIdFromUrl)
+  const [currentPage, setCurrentPage] = useState(selectedVehicleId === null ? 'home' : 'vehicleDetails')
   const [detailsBackPage, setDetailsBackPage] = useState('home')
   const [homeCategory, setHomeCategory] = useState('All');
   // PB-11: price carried over from a vehicle page; null when opened from the home page.
@@ -91,6 +98,15 @@ function App() {
 
   const userId = user?.userId
 
+  useEffect(() => {
+    if (currentPage === 'vehicleDetails') return
+    const url = new URL(window.location.href)
+    if (url.searchParams.has('vehicle')) {
+      url.searchParams.delete('vehicle')
+      window.history.replaceState(window.history.state, '', url)
+    }
+  }, [currentPage])
+
   function openVehicleDetails(vehicleId) {
     setDetailsBackPage(currentPage === 'catalog' ? 'catalog' : 'home')
     setSelectedVehicleId(vehicleId)
@@ -139,6 +155,7 @@ function App() {
     }
     try {
       localStorage.removeItem(USER_KEY);
+      sessionStorage.removeItem(`greendrive.delphi.${user?.userId}`)
     } catch {
       // ignore storage errors
     }
@@ -345,32 +362,11 @@ function App() {
     )
   }
 
-  if (currentPage === 'chat') {
-    return (
-      <ChatPage
-        token={user?.token}
-        onBack={() => setCurrentPage('home')}
-        onSignIn={() => setCurrentPage('login')}
-      />
-    )
-  }
-
   return (
     <>
       <header className="site-header">
-        <div className="home-header-row">
-          <div>
-            <h1>GreenDriveEV</h1>
-            <p>Find your next electric drive.</p>
-          </div>
-
-          <button
-            type="button"
-            className="delphi-button"
-            onClick={() => setCurrentPage('chat')}>
-            Chat with Delphi
-          </button>
-        </div>
+        <h1>GreenDriveEV</h1>
+        <p>Find your next electric drive.</p>
 
         <nav className="site-nav">
           <button type="button" onClick={() => setCurrentPage('catalog')}>
@@ -561,6 +557,13 @@ function App() {
         <hr />
         <p>© 2026 GreenDriveEV. EECS4413-GroupC</p>
       </footer>
+      <ChatWidget
+        key={user?.token ?? 'guest'}
+        token={user?.token}
+        userId={userId}
+        onSignIn={() => setCurrentPage('login')}
+        onViewVehicle={openVehicleDetails}
+      />
     </>
   )
 }
