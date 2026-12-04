@@ -106,14 +106,6 @@ function App() {
     setCurrentPage('home')
   }
 
-  const handleLogout = async () => {
-    try {
-      await logout(user?.token)
-    } catch {
-      window.alert('Could not reach the sign-out service. Please try again.')
-      return
-    }
-
   // Called by the checkout page after the customer signs in or creates an account there:
   // remember the user but stay on the checkout page.
   const handleAuthenticated = (authUser) => {
@@ -125,7 +117,16 @@ function App() {
     setUser(authUser)
   }
 
-  const handleLogout = () => {
+  const handleLogout = async () => {
+    // Registered users have a token to revoke on the server; guest sessions do not.
+    if (user?.token) {
+      try {
+        await logout(user.token)
+      } catch {
+        window.alert('Could not reach the sign-out service. Please try again.')
+        return
+      }
+    }
     try {
       localStorage.removeItem(USER_KEY);
     } catch {
@@ -342,7 +343,6 @@ function App() {
           <button type="button" onClick={() => setCurrentPage('appraisal')}>
             Get my car appraised
           </button>{' '}
-          {userId ? (
           {userId && !user?.guest ? (
             <button type="button" onClick={handleLogout}>
               Sign out
