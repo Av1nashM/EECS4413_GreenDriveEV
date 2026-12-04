@@ -129,7 +129,7 @@ export default function VehicleDetailsPage({ vehicleId, user, backLabel, onBack,
               aria-controls="test-drive-panel"
               onClick={() => setShowBooking(open => !open)}
             >
-              {showBooking ? 'Hide test drive form' : 'Book a test drive'}
+              {showBooking ? 'Hide test drive bookings' : 'Test drive bookings'}
             </button>
           </p>
 

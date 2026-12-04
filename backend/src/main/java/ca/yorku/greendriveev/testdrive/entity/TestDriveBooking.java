@@ -50,6 +50,10 @@ public class TestDriveBooking {
     ) {
         this.customer = customer;
         this.vehicle = vehicle;
+        reschedule(type, startsAt, address);
+    }
+
+    public void reschedule(TestDriveType type, Instant startsAt, String address) {
         this.type = type;
         this.startsAt = startsAt;
         this.address = address == null || address.isBlank() ? null : address.strip();

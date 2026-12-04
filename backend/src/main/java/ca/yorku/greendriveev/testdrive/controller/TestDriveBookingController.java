@@ -8,6 +8,7 @@ import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
+import java.util.List;
 
 @RestController
 @RequestMapping("/api/v1/test-drives")
@@ -27,5 +28,24 @@ public class TestDriveBookingController {
             @Valid @RequestBody ScheduleTestDriveRequest request
     ) {
         return bookings.schedule(customer.userId(), request);
+    }
+
+    @GetMapping
+    public List<TestDriveBookingResponse> list(
+            @AuthenticationPrincipal TokenClaims customer, @RequestParam Long vehicleId) {
+        return bookings.list(customer.userId(), vehicleId);
+    }
+
+    @PutMapping("/{bookingId}")
+    public TestDriveBookingResponse edit(
+            @AuthenticationPrincipal TokenClaims customer, @PathVariable Long bookingId,
+            @Valid @RequestBody ScheduleTestDriveRequest request) {
+        return bookings.edit(customer.userId(), bookingId, request);
+    }
+
+    @DeleteMapping("/{bookingId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void cancel(@AuthenticationPrincipal TokenClaims customer, @PathVariable Long bookingId) {
+        bookings.cancel(customer.userId(), bookingId);
     }
 }

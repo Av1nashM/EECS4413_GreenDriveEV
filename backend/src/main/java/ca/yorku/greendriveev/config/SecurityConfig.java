@@ -36,7 +36,7 @@ public class SecurityConfig {
                 // Specific rules first. Everything else, including all old /api/**, stays public.
                 .requestMatchers("/api/v1/auth/logout", "/api/v1/auth/me").authenticated()
                 .requestMatchers("/api/v1/chat", "/api/v1/recommendations").authenticated()
-                .requestMatchers("/api/v1/test-drives").authenticated()
+                .requestMatchers("/api/v1/test-drives", "/api/v1/test-drives/**").authenticated()
                 .requestMatchers("/api/v1/appraisals", "/api/v1/appraisals/**").authenticated()
                 // PB26-PB28: 401 without a token, 403 for a signed-in non-admin
                 .requestMatchers("/api/v1/admin/**").hasRole("ADMIN")
