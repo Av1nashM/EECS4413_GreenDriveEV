@@ -8,6 +8,7 @@ import ca.yorku.greendriveev.identity.entity.RevokedToken;
 import ca.yorku.greendriveev.identity.exception.EmailAlreadyExistsException;
 import ca.yorku.greendriveev.identity.exception.InvalidCredentialsException;
 import ca.yorku.greendriveev.identity.repository.RevokedTokenRepository;
+import ca.yorku.greendriveev.notification.NotificationService;
 import ca.yorku.greendriveev.model.Cart;
 import ca.yorku.greendriveev.model.Role;
 import ca.yorku.greendriveev.model.User;
@@ -29,17 +30,20 @@ public class AuthServiceImpl implements AuthService {
     private final RevokedTokenRepository revokedTokenRepository;
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
+    private final NotificationService notifications;
 
     public AuthServiceImpl(UserRepository userRepository,
                            CartRepository cartRepository,
                            RevokedTokenRepository revokedTokenRepository,
                            PasswordEncoder passwordEncoder,
-                           JwtService jwtService) {
+                           JwtService jwtService,
+                           NotificationService notifications) {
         this.userRepository = userRepository;
         this.cartRepository = cartRepository;
         this.revokedTokenRepository = revokedTokenRepository;
         this.passwordEncoder = passwordEncoder;
         this.jwtService = jwtService;
+        this.notifications = notifications;
     }
 
     @Override
@@ -68,6 +72,7 @@ public class AuthServiceImpl implements AuthService {
         cart.setUser(saved);
         cartRepository.save(cart);
 
+        notifications.accountCreated(saved.getName(), saved.getEmail());
         return toDto(saved);
     }
 

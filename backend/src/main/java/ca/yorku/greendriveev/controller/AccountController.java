@@ -1,5 +1,6 @@
 package ca.yorku.greendriveev.controller;
 
+import ca.yorku.greendriveev.notification.NotificationService;
 import ca.yorku.greendriveev.checkout.CheckoutValidator;
 import ca.yorku.greendriveev.checkout.GuestAccounts;
 import ca.yorku.greendriveev.model.*;
@@ -31,13 +32,16 @@ public class AccountController {
     private final CartRepository carts;
     private final AccountProfileRepository profiles;
     private final PasswordEncoder encoder;
+    private final NotificationService notifications;
 
     public AccountController(UserRepository users, CartRepository carts,
-                             AccountProfileRepository profiles, PasswordEncoder encoder) {
+                             AccountProfileRepository profiles, PasswordEncoder encoder,
+                             NotificationService notifications) {
         this.users = users;
         this.carts = carts;
         this.profiles = profiles;
         this.encoder = encoder;
+        this.notifications = notifications;
     }
 
     public record CreateAccountRequest(String name, String email, String password,
@@ -96,6 +100,8 @@ public class AccountController {
         profile.setShipping(toAddress(ship));
         profile.setBilling(toAddress(bill));
         profiles.save(profile);
+
+        notifications.accountCreated(saved.getName(), saved.getEmail());
 
         Map<String, Object> out = new LinkedHashMap<>();
         out.put("userId", saved.getId());
