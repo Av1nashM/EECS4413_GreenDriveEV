@@ -32,7 +32,8 @@ import java.util.stream.Collectors;
         "ca.yorku.greendriveev.chat",
         "ca.yorku.greendriveev.recommendation",
         "ca.yorku.greendriveev.testdrive",
-        "ca.yorku.greendriveev.appraisal"})
+        "ca.yorku.greendriveev.appraisal",
+        "ca.yorku.greendriveev.loan"})
 public class ApiExceptionHandler {
 
     @ExceptionHandler(MethodArgumentNotValidException.class)

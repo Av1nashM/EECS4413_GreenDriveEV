@@ -11,7 +11,7 @@ const money = new Intl.NumberFormat('en-CA', {
 
 const number = new Intl.NumberFormat('en-CA');
 
-export default function VehicleDetailsPage({ vehicleId, user, token, onBack, onLogin, onLogout, onAddToCart }) {
+export default function VehicleDetailsPage({ vehicleId, user, token, onBack, onLogin, onLogout, onAddToCart, onEstimateLoan }) {
   const [result, setResult] = useState({
     loading: true,
     vehicle: null,
@@ -117,6 +117,12 @@ export default function VehicleDetailsPage({ vehicleId, user, token, onBack, onL
               </tr>
             </tbody>
           </table>
+
+          <p>
+            <button type="button" onClick={() => onEstimateLoan(vehicle.price)}>
+              Estimate loan payments
+            </button>
+          </p>
 
           <h2>Vehicle history report</h2>
           <p>{vehicle.historyReport || vehicle.history || 'No history report on file.'}</p>
