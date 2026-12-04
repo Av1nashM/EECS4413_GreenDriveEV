@@ -25,7 +25,8 @@ public class EventRecorder {
         this.hashKey = new SecretKeySpec(secrets.secret().getBytes(StandardCharsets.UTF_8), "HmacSHA256");
     }
 
-    public void record(EventType type, String path, Long vehicleId, Long userId, String ip, String userAgent) {
+    // synchronized so two simultaneous identical requests can't both pass the repeat check
+    public synchronized void record(EventType type, String path, Long vehicleId, Long userId, String ip, String userAgent) {
         String visitor = visitorKey(ip, userAgent);
         LocalDateTime now = LocalDateTime.now();
         Duration repeatWindow = repeatWindow(type);

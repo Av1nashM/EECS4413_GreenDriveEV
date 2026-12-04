@@ -71,6 +71,23 @@ class UsageApiTest {
     }
 
     @Test
+    void simultaneousRepeatViews_areRecordedOnce() throws Exception {
+        String path = "/api/vehicles/" + vehicle().getId();
+        String agent = "ua-" + UUID.randomUUID();
+        var start = new java.util.concurrent.CountDownLatch(1);
+        try (var pool = java.util.concurrent.Executors.newFixedThreadPool(8)) {
+            for (int i = 0; i < 8; i++) {
+                pool.submit(() -> {
+                    start.await();
+                    return mvc.perform(get(path).header("User-Agent", agent));
+                });
+            }
+            start.countDown();
+        }
+        assertEquals(1, eventsFor(path).size());
+    }
+
+    @Test
     void addToCart_recordsTheUser() throws Exception {
         User u = user(Role.CUSTOMER);
         Cart cart = new Cart();
