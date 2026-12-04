@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import { API_BASE } from './apiConfig.js';
 import VehicleCustomizer from './VehicleCustomizer.jsx';
-import TestDriveBookingForm from './TestDriveBookingForm.jsx'
 import VehicleReviews from './VehicleReviews.jsx';
 
 const money = new Intl.NumberFormat('en-CA', {
@@ -11,7 +10,7 @@ const money = new Intl.NumberFormat('en-CA', {
 
 const number = new Intl.NumberFormat('en-CA');
 
-export default function VehicleDetailsPage({ vehicleId, user, token, onBack, onLogin, onLogout, onAddToCart }) {
+export default function VehicleDetailsPage({ vehicleId, user, onBack, onLogin, onLogout, onAddToCart }) {
   const [result, setResult] = useState({
     loading: true,
     vehicle: null,
@@ -63,23 +62,6 @@ export default function VehicleDetailsPage({ vehicleId, user, token, onBack, onL
 
   const signedIn = Boolean(user && !user.guest);
 
-  // Signing out clears the app's user (App.handleLogout), which also clears the personal review state.
-  const handleLogout = async () => {
-    const token = localStorage.getItem('token');
-    if (token) {
-      try {
-        await fetch(`${API_BASE}/auth/logout`, {
-          method: 'POST',
-          headers: { 'Authorization': `Bearer ${token}` }
-        });
-      } catch {
-        // ignore network errors, still forget the token locally
-      }
-      localStorage.removeItem('token');
-    }
-    onLogout();
-  };
-
   const { loading, vehicle, error } = result;
 
   return (
@@ -88,14 +70,8 @@ export default function VehicleDetailsPage({ vehicleId, user, token, onBack, onL
         <button type="button" onClick={onBack}>
           Back to home
         </button>{' '}
-        <button type="button" onClick={onLogin}>
-          Login
-        </button>{' '}
-        <button type="button" onClick={onLogout}>
-          Logout
-        </button>
         {signedIn ? (
-          <button type="button" onClick={handleLogout}>
+          <button type="button" onClick={onLogout}>
             Sign out
           </button>
         ) : (
@@ -144,11 +120,6 @@ export default function VehicleDetailsPage({ vehicleId, user, token, onBack, onL
           <h2>Vehicle history report</h2>
           <p>{vehicle.historyReport || 'No history report on file.'}</p>
           <VehicleCustomizer vehicle={vehicle} onAddToCart={onAddToCart} />
-          <TestDriveBookingForm
-            key={vehicle.id}
-            vehicleId={vehicle.id}
-            token={token}
-            onSignIn={onLogin} />
           <VehicleReviews key={signedIn ? user.userId : 'anonymous'} vehicleId={vehicle.id ?? vehicleId} user={user} onLogin={onLogin} />
         </>
       )}
