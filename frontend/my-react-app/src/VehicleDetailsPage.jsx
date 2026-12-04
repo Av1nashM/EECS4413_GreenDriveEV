@@ -119,7 +119,7 @@ export default function VehicleDetailsPage({ vehicleId, user, token, onBack, onL
           </table>
 
           <h2>Vehicle history report</h2>
-          <p>{vehicle.historyReport || 'No history report on file.'}</p>
+          <p>{vehicle.historyReport || vehicle.history || 'No history report on file.'}</p>
           <VehicleCustomizer vehicle={vehicle} onAddToCart={onAddToCart} />
           <TestDriveBookingForm
             key={vehicle.id}
