@@ -1,0 +1,32 @@
+/* ==========================================================================
+   Catalogue, vehicle details, customiser and cart pages.
+   ========================================================================== */
+
+/* Catalogue filter form: a tidy wrapping row instead of one field per line. */
+form[aria-busy] fieldset { display: flex; flex-wrap: wrap; gap: 6px 18px; align-items: flex-end; }
+form[aria-busy] fieldset legend { flex-basis: 100%; }
+form[aria-busy] fieldset > p { margin: 0 0 10px; }
+form[aria-busy] fieldset > p label { display: block; margin-bottom: 4px; }
+form[aria-busy] fieldset > button { margin-bottom: 10px; }
+form[aria-busy] fieldset > p select + label { margin-left: 8px; }
+
+/* Customiser */
+main section:has(> h2:first-child) > fieldset label { display: block; font-weight: 500; padding: 4px 0; }
+
+/* Cart */
+.cart-table td:nth-child(3) { white-space: nowrap; }
+.cart-table td:nth-child(3) button { min-width: 34px; padding: 6px 10px; }
+.cart-table td ul { margin: 6px 0 0; padding-left: 18px; color: var(--muted); font-size: 0.9rem; }
+.cart-table td p { margin: 8px 0 4px; font-weight: 600; }
+.cart-table td:last-child button { color: var(--danger); border-color: var(--danger); }
+.cart-table td:last-child button:hover:not(:disabled) { background: var(--danger-bg); }
+
+/* Order summary under the cart table */
+.cart-table ~ h2 { margin-top: 8px; }
+
+/* Vehicle details */
+.spec-table { max-width: 640px; }
+
+/* Login / register forms */
+main > form > p { display: flex; flex-direction: column; gap: 6px; max-width: 420px; }
+main > form > p input { width: 100%; }

@@ -10,6 +10,10 @@ import RegisterPage from './RegisterPage.jsx';
 import ChatPage from './ChatPage.jsx';
 import RecommendationsPage from './RecommendationsPage.jsx'
 import AppraisalPage from './AppraisalPage.jsx'
+import CheckoutPage from './CheckoutPage.jsx';
+import { createGuest } from './checkoutAPI.js';
+import { StarDisplay } from './StarRating.jsx';
+import { getRatingSummaries } from './reviewAPI.js';
 
 // localStorage key where the logged-in user is remembered between page reloads.
 const USER_KEY = 'greendrive.user'
@@ -75,6 +79,12 @@ function App() {
     fetchVehicles()
   }, [])
 
+  // PB25: average star rating per vehicle, shown on the home page cards.
+  const [ratings, setRatings] = useState({})
+  useEffect(() => {
+    getRatingSummaries().then(setRatings).catch(() => setRatings({}))
+  }, [])
+
   const userId = user?.userId
 
   // Keep the navbar badge in sync with the saved cart.
@@ -104,6 +114,18 @@ function App() {
       return
     }
 
+  // Called by the checkout page after the customer signs in or creates an account there:
+  // remember the user but stay on the checkout page.
+  const handleAuthenticated = (authUser) => {
+    try {
+      localStorage.setItem(USER_KEY, JSON.stringify(authUser))
+    } catch {
+      // storage unavailable; session just won't persist across reloads
+    }
+    setUser(authUser)
+  }
+
+  const handleLogout = () => {
     try {
       localStorage.removeItem(USER_KEY);
     } catch {
@@ -115,19 +137,27 @@ function App() {
   }
 
   // PB-15: add a vehicle, optionally with customization.
+  // Visitors who are not signed in get a guest account on their first add, so they can check out as a guest.
   const handleAddToCart = async (vehicle, configuration = null) => {
-  if (!userId) {
-    setCurrentPage('login')
-    return 'login-required'
-  }
-
   setAddingVehicleId(vehicle.id)
   setCartNotice(null)
 
   try {
-    await addToCart(userId, vehicle.id, 1, configuration)
+    let activeUserId = userId
+    if (!activeUserId) {
+      const guest = await createGuest()
+      try {
+        localStorage.setItem(USER_KEY, JSON.stringify(guest))
+      } catch {
+        // storage unavailable; the guest cart just won't survive a reload
+      }
+      setUser(guest)
+      activeUserId = guest.userId
+    }
 
-    const cart = await getCart(userId)
+    await addToCart(activeUserId, vehicle.id, 1, configuration)
+
+    const cart = await getCart(activeUserId)
     setCartCount(cart.itemCount)
 
     setCartNotice({
@@ -206,6 +236,24 @@ function App() {
       }}
         onSignIn={() => setCurrentPage('login')}
         onCartChange={setCartCount}
+        onCheckout={() => setCurrentPage('checkout')}
+      />
+    );
+  }
+
+  if (currentPage === 'checkout') {
+    return (
+      <CheckoutPage
+        user={user}
+        onBack={() => setCurrentPage('cart')}
+        onSignIn={() => setCurrentPage('login')}
+        onAuthenticated={handleAuthenticated}
+        onOrderPlaced={setCartCount}
+        onContinue={() => setCurrentPage('home')}
+        onReview={(vehicleId) => {
+          setSelectedVehicleId(vehicleId)
+          setCurrentPage('vehicleDetails')
+        }}
       />
     );
   }
@@ -228,6 +276,7 @@ function App() {
     return (
       <VehicleDetailsPage
         vehicleId={selectedVehicleId}
+        user={user}
         onBack={() => setCurrentPage('home')}
         onLogin={() => setCurrentPage('login')}
         onLogout={handleLogout}
@@ -273,11 +322,11 @@ function App() {
 
   return (
     <>
-      <header>
+      <header className="site-header">
         <h1>GreenDriveEV</h1>
         <p>Find your next electric drive.</p>
 
-        <nav>
+        <nav className="site-nav">
           <button type="button" onClick={() => setCurrentPage('catalog')}>
             Shop EVs
           </button>{' '}
@@ -294,6 +343,7 @@ function App() {
             Get my car appraised
           </button>{' '}
           {userId ? (
+          {userId && !user?.guest ? (
             <button type="button" onClick={handleLogout}>
               Sign out
             </button>
@@ -340,7 +390,7 @@ function App() {
           ) : featuredVehicles.length === 0 ? (
             <p>No vehicles found.</p>
           ) : (
-            <ul>
+            <ul className="vehicle-grid">
               {featuredVehicles.map((vehicle) => (
                 <li key={vehicle.id}>
                   <h3>
@@ -352,6 +402,10 @@ function App() {
                     Price: {money(vehicle.price)}
                     <br />
                     Mileage: {Number(vehicle.mileage).toLocaleString('en-CA')} km
+                  </p>
+                  <p>
+                    <StarDisplay value={ratings[vehicle.id]?.average ?? 0} count={ratings[vehicle.id]?.count ?? 0} size="sm" />{' '}
+                    <small>{ratings[vehicle.id] ? `${ratings[vehicle.id].average.toFixed(1)} (${ratings[vehicle.id].count})` : 'No ratings yet'}</small>
                   </p>
 
                   <button
@@ -448,7 +502,7 @@ function App() {
         </section>
       </main>
 
-      <footer>
+      <footer className="site-footer">
         <hr />
         <p>© 2026 GreenDriveEV. EECS4413-GroupC</p>
       </footer>

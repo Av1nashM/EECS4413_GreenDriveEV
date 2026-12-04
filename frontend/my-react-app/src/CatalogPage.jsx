@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
 import { getVehicles, getVehicleDetails } from './catalogAPI.js'
 import TestDriveBookingForm from './TestDriveBookingForm.jsx'
+import { getRatingSummaries } from './reviewAPI.js'
+import { StarDisplay } from './StarRating.jsx'
 
 const money = new Intl.NumberFormat('en-CA', {
   style: 'currency',
@@ -101,6 +103,8 @@ export default function CatalogPage({
   const [query, setQuery] = useState({})
   const [comparison, setComparison] = useState([])
   const [selectedId, setSelectedId] = useState(null)
+  // PB25: vehicleId -> { average, count }
+  const [ratings, setRatings] = useState({})
   const [result, setResult] = useState({
     loading: true,
     vehicles: [],
@@ -150,6 +154,10 @@ export default function CatalogPage({
       controller.abort()
     }
   }, [query])
+
+  useEffect(() => {
+    getRatingSummaries().then(setRatings).catch(() => setRatings({}))
+  }, [])
 
   function applyQuery(nextQuery) {
     setSelectedId(null)
@@ -280,6 +288,7 @@ export default function CatalogPage({
                     <th scope="col">Price (CAD)</th>
                     <th scope="col">Mileage (km)</th>
                     <th scope="col">Accident history</th>
+                    <th scope="col">Rating</th>
                     <th scope="col">Actions</th>
                   </tr>
                 </thead>
@@ -295,6 +304,11 @@ export default function CatalogPage({
                       <td>{number.format(vehicle.mileage)}</td>
                       <td>
                         {accidentLabels[vehicle.accidentStatus] || 'Unknown'}
+                      </td>
+                      <td>
+                        <StarDisplay value={ratings[vehicle.id]?.average ?? 0} count={ratings[vehicle.id]?.count ?? 0} size="sm" />
+                        <br />
+                        <small>{ratings[vehicle.id] ? `${ratings[vehicle.id].average.toFixed(1)} (${ratings[vehicle.id].count})` : 'No ratings'}</small>
                       </td>
                       <td>
                         <button
