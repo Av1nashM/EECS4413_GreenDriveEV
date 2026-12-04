@@ -8,6 +8,7 @@ import { login } from './cartAPI.js'
 export default function LoginPage({ onBack, onLoggedIn, onGoToRegister }) {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  const [showPassword, setShowPassword] = useState(false)
   const [error, setError] = useState('')
   const [submitting, setSubmitting] = useState(false)
 
@@ -52,11 +53,24 @@ export default function LoginPage({ onBack, onLoggedIn, onGoToRegister }) {
           <label htmlFor="password">Password </label>
           <input
             id="password"
-            type="password"
+            type={showPassword ? 'text' : 'password'}
+            autoCapitalize="none"
+            spellCheck={false}
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             required
           />
+        </p>
+
+        <p>
+          <label>
+            <input
+              type="checkbox"
+              checked={showPassword}
+              onChange={(e) => setShowPassword(e.target.checked)}
+            />
+            Show password
+          </label>
         </p>
 
         {error && <p role="alert">{error}</p>}

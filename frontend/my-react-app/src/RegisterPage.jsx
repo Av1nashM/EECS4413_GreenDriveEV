@@ -14,6 +14,8 @@ export default function RegisterPage({ onBack, onGoToLogin }) {
     isError: false,
   });
 
+  const [showPassword, setShowPassword] = useState(false);
+
   const handleChange = (e) => {
     const { id, value } = e.target;
     setFormData((prev) => ({ ...prev, [id]: value }));
@@ -92,12 +94,25 @@ export default function RegisterPage({ onBack, onGoToLogin }) {
           <label htmlFor="password">Password (min 8) </label>
           <input
             id="password"
-            type="password"
+            type={showPassword ? 'text' : 'password'}
+            autoCapitalize="none"
+            spellCheck={false}
             required
             minLength="8"
             value={formData.password}
             onChange={handleChange}
           />
+        </p>
+
+        <p>
+          <label>
+            <input
+              type="checkbox"
+              checked={showPassword}
+              onChange={(e) => setShowPassword(e.target.checked)}
+            />
+            Show password
+          </label>
         </p>
 
         <p>
