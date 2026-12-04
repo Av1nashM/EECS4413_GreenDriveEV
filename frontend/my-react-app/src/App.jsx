@@ -356,6 +356,9 @@ function App() {
           <div>
             <h1>GreenDriveEV</h1>
             <p>Find your next electric drive.</p>
+            {userId && !user.guest && user.name && (
+              <p>Welcome back, {user.name.trim().split(/\s+/)[0]}!</p>
+            )}
           </div>
 
           <button
