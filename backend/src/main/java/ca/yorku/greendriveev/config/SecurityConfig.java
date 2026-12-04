@@ -34,6 +34,7 @@ public class SecurityConfig {
                 // Specific rules first. Everything else, including all old /api/**, stays public.
                 .requestMatchers("/api/v1/auth/logout", "/api/v1/auth/me").authenticated()
                 .requestMatchers("/api/v1/chat", "/api/v1/recommendations").authenticated()
+                .requestMatchers("/api/v1/test-drives").authenticated()
                 .anyRequest().permitAll()
             )
             .exceptionHandling(e -> e.authenticationEntryPoint(entryPoint))

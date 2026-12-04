@@ -5,6 +5,7 @@ import ca.yorku.greendriveev.catalog.exception.VehicleNotFoundException;
 import ca.yorku.greendriveev.identity.exception.EmailAlreadyExistsException;
 import ca.yorku.greendriveev.identity.exception.InvalidCredentialsException;
 import ca.yorku.greendriveev.chat.service.ChatUnavailableException;
+import ca.yorku.greendriveev.testdrive.exception.TestDriveSlotTakenException;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -27,7 +28,8 @@ import java.util.stream.Collectors;
         "ca.yorku.greendriveev.identity",
         "ca.yorku.greendriveev.catalog",
         "ca.yorku.greendriveev.chat",
-        "ca.yorku.greendriveev.recommendation"})
+        "ca.yorku.greendriveev.recommendation",
+        "ca.yorku.greendriveev.testdrive"})
 public class ApiExceptionHandler {
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
@@ -76,6 +78,12 @@ public class ApiExceptionHandler {
         return body(HttpStatus.SERVICE_UNAVAILABLE, ex.getMessage(), req);
     }       
 
+    @ExceptionHandler(TestDriveSlotTakenException.class)
+    public ResponseEntity<Map<String, Object>> testDriveSlotTaken(
+            TestDriveSlotTakenException ex, HttpServletRequest req) {
+        return body(HttpStatus.CONFLICT, ex.getMessage(), req);
+    }
+    
     private ResponseEntity<Map<String, Object>> body(
             HttpStatus status, String message, HttpServletRequest req) {
         Map<String, Object> m = new LinkedHashMap<>();

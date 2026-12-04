@@ -217,6 +217,8 @@ function App() {
         onAddToCart={handleAddToCart}
         addingVehicleId={addingVehicleId}
         cartNotice={cartNotice}
+        token={user?.token}
+        onSignIn={() => setCurrentPage('login')}
       />
     )
   }
@@ -229,6 +231,7 @@ function App() {
         onLogin={() => setCurrentPage('login')}
         onLogout={handleLogout}
         onAddToCart={handleAddToCart}
+        token={user?.token}
       />
     );
   }

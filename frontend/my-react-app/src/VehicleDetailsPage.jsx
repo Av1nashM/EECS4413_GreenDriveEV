@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { API_BASE } from './apiConfig.js';
 import VehicleCustomizer from './VehicleCustomizer.jsx';
+import TestDriveBookingForm from './TestDriveBookingForm.jsx'
 
 const money = new Intl.NumberFormat('en-CA', {
   style: 'currency',
@@ -9,7 +10,7 @@ const money = new Intl.NumberFormat('en-CA', {
 
 const number = new Intl.NumberFormat('en-CA');
 
-export default function VehicleDetailsPage({ vehicleId, onBack, onLogin, onLogout, onAddToCart }) {
+export default function VehicleDetailsPage({ vehicleId, token, onBack, onLogin, onLogout, onAddToCart }) {
   const [result, setResult] = useState({
     loading: true,
     vehicle: null,
@@ -114,6 +115,11 @@ export default function VehicleDetailsPage({ vehicleId, onBack, onLogin, onLogou
           <h2>Vehicle history report</h2>
           <p>{vehicle.historyReport || 'No history report on file.'}</p>
           <VehicleCustomizer vehicle={vehicle} onAddToCart={onAddToCart} />
+          <TestDriveBookingForm
+            key={vehicle.id}
+            vehicleId={vehicle.id}
+            token={token}
+            onSignIn={onLogin} />
         </>
       )}
     </main>
