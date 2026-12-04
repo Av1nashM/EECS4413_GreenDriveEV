@@ -122,11 +122,14 @@ function App() {
   }
 
   const handleLogout = async () => {
-    try {
-      await logout(user?.token)
-    } catch {
-      window.alert('Could not reach the sign-out service. Please try again.')
-      return
+    // Registered users have a token to revoke on the server; guest sessions do not.
+    if (user?.token) {
+      try {
+        await logout(user.token)
+      } catch {
+        window.alert('Could not reach the sign-out service. Please try again.')
+        return
+      }
     }
     try {
       localStorage.removeItem(USER_KEY);
