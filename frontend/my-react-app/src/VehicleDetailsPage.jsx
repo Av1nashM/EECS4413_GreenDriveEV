@@ -11,8 +11,7 @@ const money = new Intl.NumberFormat('en-CA', {
 
 const number = new Intl.NumberFormat('en-CA');
 
-export default function VehicleDetailsPage({ vehicleId, token, onBack, onLogin, onLogout, onAddToCart }) {
-export default function VehicleDetailsPage({ vehicleId, user, onBack, onLogin, onLogout, onAddToCart }) {
+export default function VehicleDetailsPage({ vehicleId, user, token, onBack, onLogin, onLogout, onAddToCart }) {
   const [result, setResult] = useState({
     loading: true,
     vehicle: null,
