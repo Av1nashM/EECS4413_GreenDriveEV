@@ -1,6 +1,7 @@
 
 package ca.yorku.greendriveev.config;
 
+import ca.yorku.greendriveev.admin.security.JsonAccessDeniedHandler;
 import ca.yorku.greendriveev.identity.repository.RevokedTokenRepository;
 import ca.yorku.greendriveev.identity.security.JsonAuthEntryPoint;
 import ca.yorku.greendriveev.identity.security.JwtAuthFilter;
@@ -23,7 +24,8 @@ public class SecurityConfig {
             HttpSecurity http,
             JwtService jwtService,
             RevokedTokenRepository revokedTokens,
-            JsonAuthEntryPoint entryPoint) throws Exception {
+            JsonAuthEntryPoint entryPoint,
+            JsonAccessDeniedHandler accessDenied) throws Exception {
 
         http
             .csrf(csrf -> csrf.disable())
@@ -36,9 +38,13 @@ public class SecurityConfig {
                 .requestMatchers("/api/v1/chat", "/api/v1/recommendations").authenticated()
                 .requestMatchers("/api/v1/test-drives").authenticated()
                 .requestMatchers("/api/v1/appraisals", "/api/v1/appraisals/**").authenticated()
+                // PB26-PB28: 401 without a token, 403 for a signed-in non-admin
+                .requestMatchers("/api/v1/admin/**").hasRole("ADMIN")
                 .anyRequest().permitAll()
             )
-            .exceptionHandling(e -> e.authenticationEntryPoint(entryPoint))
+            .exceptionHandling(e -> e
+                .authenticationEntryPoint(entryPoint)
+                .accessDeniedHandler(accessDenied))
             .addFilterBefore(new JwtAuthFilter(jwtService, revokedTokens),
                 UsernamePasswordAuthenticationFilter.class)
             .formLogin(form -> form.disable())

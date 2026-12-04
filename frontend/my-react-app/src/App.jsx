@@ -11,6 +11,7 @@ import ChatPage from './ChatPage.jsx';
 import RecommendationsPage from './RecommendationsPage.jsx'
 import AppraisalPage from './AppraisalPage.jsx'
 import LoanCalculatorPage from './LoanCalculatorPage.jsx'
+import AdminPage from './AdminPage.jsx'
 import CheckoutPage from './CheckoutPage.jsx';
 import { createGuest } from './checkoutAPI.js';
 import { StarDisplay } from './StarRating.jsx';
@@ -301,6 +302,16 @@ function App() {
     )
   }
 
+  if (currentPage === 'admin') {
+    return (
+      <AdminPage
+        user={user}
+        onBack={() => setCurrentPage('home')}
+        onSignIn={() => setCurrentPage('login')}
+      />
+    )
+  }
+
   if (currentPage === 'appraisal') {
     return (
       <AppraisalPage
@@ -366,6 +377,13 @@ function App() {
           >
             Loan calculator
           </button>{' '}
+          {user?.role === 'ADMIN' && (
+            <>
+              <button type="button" onClick={() => setCurrentPage('admin')}>
+                Admin
+              </button>{' '}
+            </>
+          )}
           {userId && !user?.guest ? (
             <button type="button" onClick={handleLogout}>
               Sign out
