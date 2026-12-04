@@ -352,8 +352,19 @@ function App() {
   return (
     <>
       <header className="site-header">
-        <h1>GreenDriveEV</h1>
-        <p>Find your next electric drive.</p>
+        <div className="home-header-row">
+          <div>
+            <h1>GreenDriveEV</h1>
+            <p>Find your next electric drive.</p>
+          </div>
+
+          <button
+            type="button"
+            className="delphi-button"
+            onClick={() => setCurrentPage('chat')}>
+            Chat with Delphi
+          </button>
+        </div>
 
         <nav className="site-nav">
           <button type="button" onClick={() => setCurrentPage('catalog')}>
@@ -361,9 +372,6 @@ function App() {
           </button>{' '}
           <button type="button" onClick={() => setCurrentPage('cart')}>
             Cart ({userId ? cartCount : 0})
-          </button>{' '}
-          <button type="button" onClick={() => setCurrentPage('chat')}>
-            Ask Delphi
           </button>{' '}
           <button type="button" onClick={() => setCurrentPage('recommendations')}>
             Find my EV
