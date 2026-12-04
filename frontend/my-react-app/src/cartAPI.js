@@ -54,9 +54,31 @@ export const updateCartItem = (userId, itemId, quantity) =>
 export const removeCartItem = (userId, itemId) =>
   request(`/cart/items/${itemId}?userId=${userId}`, { method: 'DELETE' })
 
-// Checks credentials; on success resolves to { userId, name, email }.
-export const login = (email, password) =>
-  request('/auth/login', {
+// UPDATED for deliverable 3: Checks credentials; on success resolves to { userId, name, email }.
+export async function login(email, password) {
+  const { token, user } = await request('/v1/auth/login', {
     method: 'POST',
     body: JSON.stringify({ email, password }),
   })
+  
+  return {
+    userId: user.id,
+    name: user.name,
+    email: user.email,
+    role: user.role,
+    token,
+  }
+}
+
+export async function logout(token) {
+  if (!token) return
+
+  const response = await fetch(`${API_BASE}/v1/auth/logout`, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${token}` },
+  })
+
+  if (!response.ok && response.status !== 401) {
+    throw new Error('Could not sign out. Please try again.')
+  }
+}

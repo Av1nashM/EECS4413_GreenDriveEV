@@ -4,6 +4,10 @@ import ca.yorku.greendriveev.catalog.exception.InvalidCatalogQueryException;
 import ca.yorku.greendriveev.catalog.exception.VehicleNotFoundException;
 import ca.yorku.greendriveev.identity.exception.EmailAlreadyExistsException;
 import ca.yorku.greendriveev.identity.exception.InvalidCredentialsException;
+import ca.yorku.greendriveev.chat.service.ChatUnavailableException;
+import ca.yorku.greendriveev.testdrive.exception.TestDriveSlotTakenException;
+import ca.yorku.greendriveev.appraisal.exception.EstimateUnavailableException;
+import ca.yorku.greendriveev.appraisal.exception.AppraisalNotFoundException;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -24,7 +28,11 @@ import java.util.stream.Collectors;
  */
 @RestControllerAdvice(basePackages = {
         "ca.yorku.greendriveev.identity",
-        "ca.yorku.greendriveev.catalog"})
+        "ca.yorku.greendriveev.catalog",
+        "ca.yorku.greendriveev.chat",
+        "ca.yorku.greendriveev.recommendation",
+        "ca.yorku.greendriveev.testdrive",
+        "ca.yorku.greendriveev.appraisal"})
 public class ApiExceptionHandler {
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
@@ -60,12 +68,35 @@ public class ApiExceptionHandler {
         return body(HttpStatus.NOT_FOUND, ex.getMessage(), req);
     }
 
+    @ExceptionHandler(AppraisalNotFoundException.class)
+    public ResponseEntity<Map<String, Object>> appraisalNotFound(
+            AppraisalNotFoundException ex, HttpServletRequest req) {
+        return body(HttpStatus.NOT_FOUND, ex.getMessage(), req);
+    }
+
     @ExceptionHandler(InvalidCatalogQueryException.class)
     public ResponseEntity<Map<String, Object>> invalidCatalogQuery(
             InvalidCatalogQueryException ex,
             HttpServletRequest req) {
-
         return body(HttpStatus.BAD_REQUEST, ex.getMessage(), req);
+    }
+
+    @ExceptionHandler(ChatUnavailableException.class)
+    public ResponseEntity<Map<String, Object>> chatUnavailable(
+            ChatUnavailableException ex, HttpServletRequest req) {
+        return body(HttpStatus.SERVICE_UNAVAILABLE, ex.getMessage(), req);
+    }       
+
+    @ExceptionHandler(TestDriveSlotTakenException.class)
+    public ResponseEntity<Map<String, Object>> testDriveSlotTaken(
+            TestDriveSlotTakenException ex, HttpServletRequest req) {
+        return body(HttpStatus.CONFLICT, ex.getMessage(), req);
+    }
+    
+    @ExceptionHandler(EstimateUnavailableException.class)
+    public ResponseEntity<Map<String, Object>> estimateUnavailable(
+            EstimateUnavailableException ex, HttpServletRequest req) {
+        return body(HttpStatus.UNPROCESSABLE_CONTENT, ex.getMessage(), req);
     }
 
     private ResponseEntity<Map<String, Object>> body(

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { getVehicles, getVehicleDetails } from './catalogAPI.js'
+import TestDriveBookingForm from './TestDriveBookingForm.jsx'
 import { getRatingSummaries } from './reviewAPI.js'
 import { StarDisplay } from './StarRating.jsx'
 
@@ -18,7 +19,7 @@ const accidentLabels = {
 
 const MAX_COMPARE = 3
 
-function VehicleDetails({ vehicleId, onClose }) {
+function VehicleDetails({ vehicleId, onClose, token, onSignIn }) {
   const [result, setResult] = useState({
     loading: true,
     vehicle: null,
@@ -83,6 +84,7 @@ function VehicleDetails({ vehicleId, onClose }) {
 
           <h4>Vehicle history report</h4>
           <p>{vehicle.historyReport || 'No history report on file.'}</p>
+          <TestDriveBookingForm vehicleId={vehicle.id} token={token} onSignIn={onSignIn} />
         </>
       )}
     </section>
@@ -90,6 +92,8 @@ function VehicleDetails({ vehicleId, onClose }) {
 }
 
 export default function CatalogPage({
+  token,
+  onSignIn,
   onBack,
   onViewCart,
   onAddToCart,
@@ -432,6 +436,8 @@ export default function CatalogPage({
           key={selectedId}
           vehicleId={selectedId}
           onClose={() => setSelectedId(null)}
+          token={token}
+          onSignIn={onSignIn}
         />
       )}
     </main>

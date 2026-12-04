@@ -2,11 +2,14 @@
 import { useState, useEffect, useMemo } from 'react'
 import LoginPage from './LoginPage.jsx';
 import CartPage from './CartPage.jsx';
-import { addToCart, getCart } from './cartAPI.js';
+import { addToCart, getCart, logout } from './cartAPI.js';
 import CatalogPage from './CatalogPage.jsx'
 import { API_BASE } from './apiConfig.js'
 import VehicleDetailsPage from './VehicleDetailsPage.jsx';
 import RegisterPage from './RegisterPage.jsx';
+import ChatPage from './ChatPage.jsx';
+import RecommendationsPage from './RecommendationsPage.jsx'
+import AppraisalPage from './AppraisalPage.jsx'
 import CheckoutPage from './CheckoutPage.jsx';
 import { createGuest } from './checkoutAPI.js';
 import { StarDisplay } from './StarRating.jsx';
@@ -102,6 +105,14 @@ function App() {
     setUser(loggedInUser)
     setCurrentPage('home')
   }
+
+  const handleLogout = async () => {
+    try {
+      await logout(user?.token)
+    } catch {
+      window.alert('Could not reach the sign-out service. Please try again.')
+      return
+    }
 
   // Called by the checkout page after the customer signs in or creates an account there:
   // remember the user but stay on the checkout page.
@@ -255,11 +266,13 @@ function App() {
         onAddToCart={handleAddToCart}
         addingVehicleId={addingVehicleId}
         cartNotice={cartNotice}
+        token={user?.token}
+        onSignIn={() => setCurrentPage('login')}
       />
     )
   }
 
-    if (currentPage === 'vehicleDetails') {
+  if (currentPage === 'vehicleDetails') {
     return (
       <VehicleDetailsPage
         vehicleId={selectedVehicleId}
@@ -268,8 +281,43 @@ function App() {
         onLogin={() => setCurrentPage('login')}
         onLogout={handleLogout}
         onAddToCart={handleAddToCart}
+        token={user?.token}
       />
     );
+  }
+
+  if (currentPage === 'appraisal') {
+    return (
+      <AppraisalPage
+        token={user?.token}
+        onBack={() => setCurrentPage('home')}
+        onSignIn={() => setCurrentPage('login')}
+      />
+    )
+  }
+
+  if (currentPage === 'recommendations') {
+    return (
+      <RecommendationsPage
+        token={user?.token}
+        onBack={() => setCurrentPage('home')}
+        onSignIn={() => setCurrentPage('login')}
+        onViewVehicle={(vehicleId) => {
+          setSelectedVehicleId(vehicleId)
+          setCurrentPage('vehicleDetails')
+        }}
+      />
+    )
+  }
+
+  if (currentPage === 'chat') {
+    return (
+      <ChatPage
+        token={user?.token}
+        onBack={() => setCurrentPage('home')}
+        onSignIn={() => setCurrentPage('login')}
+      />
+    )
   }
 
   return (
@@ -285,6 +333,16 @@ function App() {
           <button type="button" onClick={() => setCurrentPage('cart')}>
             Cart ({userId ? cartCount : 0})
           </button>{' '}
+          <button type="button" onClick={() => setCurrentPage('chat')}>
+            Ask Delphi
+          </button>{' '}
+          <button type="button" onClick={() => setCurrentPage('recommendations')}>
+            Find my EV
+          </button>{' '}
+          <button type="button" onClick={() => setCurrentPage('appraisal')}>
+            Get my car appraised
+          </button>{' '}
+          {userId ? (
           {userId && !user?.guest ? (
             <button type="button" onClick={handleLogout}>
               Sign out
