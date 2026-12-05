@@ -221,7 +221,35 @@ export default function CatalogPage({
                   {result.vehicles.map((vehicle) => (
                     <tr key={vehicle.id}>
                       <td>
-                        {vehicle.year} {vehicle.make} {vehicle.model}
+                        <div style={{
+                          display: 'flex',
+                          alignItems: 'center',
+                          gap: '12px',
+                          minWidth: '250px'
+                        }}>
+                          {vehicle.imageUrl ? (
+                            <img
+                              src={vehicle.imageUrl}
+                              alt={`${vehicle.year} ${vehicle.make} ${vehicle.model}`}
+                              onError={(e) => {
+                                e.currentTarget.style.display = 'none'
+                              }}
+                              style={{
+                                width: '120px',
+                                height: '75px',
+                                objectFit: 'cover',
+                                borderRadius: '8px',
+                                flexShrink: 0
+                              }}
+                            />
+                          ) : (
+                            <span>No image available</span>
+                          )}
+                      
+                          <strong>
+                            {vehicle.year} {vehicle.make} {vehicle.model}
+                          </strong>
+                        </div>
                       </td>
                       <td>{vehicle.bodyStyle || 'Not available'}</td>
                       <td>{money.format(vehicle.price)}</td>
