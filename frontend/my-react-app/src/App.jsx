@@ -365,8 +365,6 @@ function App() {
   return (
     <>
       <header className="site-header">
-        <h1>GreenDriveEV</h1>
-        <p>Find your next electric drive.</p>
         <div className="home-header-row">
           <div>
             <h1>GreenDriveEV</h1>

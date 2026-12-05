@@ -1,6 +1,7 @@
 
 package ca.yorku.greendriveev.controller;
 
+import ca.yorku.greendriveev.notification.NotificationService;
 import ca.yorku.greendriveev.model.Cart;
 import ca.yorku.greendriveev.model.User;
 import ca.yorku.greendriveev.repository.CartRepository;
@@ -22,14 +23,17 @@ public class AuthController {
 
     private final UserRepository userRepository;
     private final CartRepository cartRepository;
+    private final NotificationService notifications;
     private final PasswordEncoder passwordEncoder =
         new BCryptPasswordEncoder();
 
     public AuthController(
             UserRepository userRepository,
-            CartRepository cartRepository) {
+            CartRepository cartRepository,
+            NotificationService notifications) {
         this.userRepository = userRepository;
         this.cartRepository = cartRepository;
+        this.notifications = notifications;
     }
 
     @PostMapping("/register")
@@ -66,6 +70,8 @@ public class AuthController {
         Cart cart = new Cart();
         cart.setUser(savedUser);
         cartRepository.save(cart);
+
+        notifications.accountCreated(savedUser.getName(), savedUser.getEmail());
 
         return ResponseEntity.status(HttpStatus.CREATED).body(
             Map.of(

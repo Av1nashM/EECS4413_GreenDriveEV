@@ -1,6 +1,7 @@
 package ca.yorku.greendriveev.checkout;
 
 import ca.yorku.greendriveev.model.*;
+import ca.yorku.greendriveev.notification.NotificationService;
 import ca.yorku.greendriveev.repository.*;
 import org.springframework.http.CacheControl;
 import org.springframework.http.HttpStatus;
@@ -36,14 +37,17 @@ public class CheckoutController {
     private final UserRepository users;
     private final OrderRepository orders;
     private final PaymentService payments;
+    private final NotificationService notifications;
 
     public CheckoutController(CartRepository carts, CartItemRepository cartItems,
-                              UserRepository users, OrderRepository orders, PaymentService payments) {
+                              UserRepository users, OrderRepository orders, PaymentService payments,
+                              NotificationService notifications) {
         this.carts = carts;
         this.cartItems = cartItems;
         this.users = users;
         this.orders = orders;
         this.payments = payments;
+        this.notifications = notifications;
     }
 
     /** email is required for guests (where to send the confirmation); registered users may omit it. */
@@ -143,6 +147,7 @@ public class CheckoutController {
 
         Order saved = orders.save(order);
         cartItems.deleteAll(lines); // the cart is emptied once the order exists
+        notifications.orderConfirmed(saved);
 
         return noStore(ResponseEntity.status(HttpStatus.CREATED)).body(toResponse(saved));
     }
