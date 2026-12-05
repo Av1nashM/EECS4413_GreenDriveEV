@@ -374,12 +374,6 @@ function App() {
             )}
           </div>
 
-          <button
-            type="button"
-            className="delphi-button"
-            onClick={() => setCurrentPage('chat')}>
-            Chat with Delphi
-          </button>
         </div>
 
         <nav className="site-nav">

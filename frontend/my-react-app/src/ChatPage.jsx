@@ -171,7 +171,7 @@ export default function ChatWidget({ token, userId, onSignIn, onViewVehicle }) {
                   setOpen(true)
                 }
               }}>
-        Ask Delphi
+        Chat With Delphi
       </button>
     </div>
   )
