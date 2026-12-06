@@ -79,10 +79,12 @@
 .badge--yes { background: var(--ok-bg); color: var(--ok); }
 .badge--no { background: var(--danger-bg); color: var(--danger); }
 
-/* Owner category ratings */
-.reviews__cats, .review__cats { list-style: none; margin: 10px 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 6px 20px; }
+/* Owner category ratings: label on the left, stars and score on the right, one row per category */
+.reviews__cats, .review__cats { list-style: none; margin: 10px 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 40px; }
+@media (max-width: 640px) { .reviews__cats, .review__cats { grid-template-columns: 1fr; } }
 .reviews__cats { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 12px; }
-.reviews__cats li, .review__cats li { display: flex; align-items: center; gap: 8px; font-size: 0.88rem; color: var(--muted); }
-.reviews__cats li span:first-child, .review__cats li span:first-child { min-width: 11.5em; }
-.reviews__cats strong { color: var(--text, inherit); }
+.reviews__cats li, .review__cats li { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 0.9rem; color: var(--muted); }
+.reviews__cats li > span:first-child, .review__cats li > span:first-child { flex: 1 1 auto; min-width: 0; }
+.reviews__cats .stars, .review__cats .stars { flex: none; }
+.reviews__cats strong { flex: none; min-width: 2.2em; text-align: right; color: var(--ink); }
 .notice--info { background: var(--ok-bg); border-color: var(--line); color: inherit; }
