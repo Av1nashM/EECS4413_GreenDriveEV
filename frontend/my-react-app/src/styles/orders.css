@@ -1,0 +1,20 @@
+/* ==========================================================================
+   Order history page
+   ========================================================================== */
+.orders { max-width: 860px; margin: 0 auto; }
+.orders__list { list-style: none; margin: 0; padding: 0; display: grid; gap: 18px; }
+.order { padding: 18px 20px; }
+.order__head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
+.order__date { margin-left: 12px; color: var(--muted); font-size: 0.9rem; }
+.order__items { list-style: none; margin: 0; padding: 0; }
+.order__items > li { display: flex; justify-content: space-between; gap: 16px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.order__cfg { display: block; color: var(--muted); margin-top: 2px; }
+.order__review { margin-top: 6px; color: var(--muted); }
+.order__foot { display: grid; grid-template-columns: 1fr 260px; gap: 24px; padding-top: 12px; }
+@media (max-width: 640px) { .order__foot { grid-template-columns: 1fr; } }
+.order__foot h2 { font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); margin: 0 0 4px; }
+.order__foot p { margin: 0 0 6px; }
+.order__totals { margin: 0; display: grid; gap: 4px; align-content: start; }
+.order__totals div { display: flex; justify-content: space-between; color: var(--muted); }
+.order__totals dt, .order__totals dd { margin: 0; }
+.order__total { border-top: 2px solid var(--line); padding-top: 6px; margin-top: 4px; font-weight: 800; color: var(--ink) !important; }
