@@ -13,6 +13,7 @@ import AppraisalPage from './AppraisalPage.jsx'
 import LoanCalculatorPage from './LoanCalculatorPage.jsx'
 import AdminPage from './AdminPage.jsx'
 import CheckoutPage from './CheckoutPage.jsx';
+import OrdersPage from './OrdersPage.jsx';
 import { createGuest } from './checkoutAPI.js';
 import { StarDisplay } from './StarRating.jsx';
 import { getRatingSummaries } from './reviewAPI.js';
@@ -283,6 +284,21 @@ function App() {
     );
   }
 
+  if (currentPage === 'orders') {
+    return (
+      <OrdersPage
+        user={user}
+        onBack={() => setCurrentPage('home')}
+        onSignIn={() => setCurrentPage('login')}
+        onViewVehicle={(vehicleId) => {
+          openVehicleDetails(vehicleId)
+          // Bring the reviews panel into view once the vehicle page has loaded.
+          window.setTimeout(() => document.getElementById('reviews-heading')?.scrollIntoView({ behavior: 'smooth' }), 700)
+        }}
+      />
+    )
+  }
+
   if (currentPage === 'catalog' || currentPage === 'vehicleDetails') {
     const showingCatalog = currentPage === 'catalog'
 
@@ -406,9 +422,14 @@ function App() {
             </>
           )}
           {userId && !user?.guest ? (
-            <button type="button" onClick={handleLogout}>
-              Sign out
-            </button>
+            <>
+              <button type="button" onClick={() => setCurrentPage('orders')}>
+                My orders
+              </button>{' '}
+              <button type="button" onClick={handleLogout}>
+                Sign out
+              </button>
+            </>
           ) : (
             <>
               <button type="button" onClick={() => setCurrentPage('login')}>
